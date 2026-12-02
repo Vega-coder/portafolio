@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-darker text-slate-100 font-sans;
+  }
+}
+
+/* Custom sleek scrollbar aligned with OCAPLUS visual system */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.8);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #ff6b00;
+}
+
+/* SweetAlert2 dark-theme overrides consistent with OCAPLUS */
+.swal2-popup {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 1rem !important;
+}
+
+.swal2-title {
+  color: #ffffff !important;
+}
+
+.swal2-html-container {
+  color: #cbd5e1 !important;
+}
+
+.swal2-styled.swal2-confirm {
+  background-color: #ff6b00 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-radius: 0.75rem !important;
+  padding: 0.7rem 1.5rem !important;
+  box-shadow: none !important;
+}
+
+.swal2-styled.swal2-confirm:hover {
+  background-color: #e66000 !important;
+}
+
+.swal2-styled.swal2-cancel {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+  font-weight: 700 !important;
+  border-radius: 0.75rem !important;
+  padding: 0.7rem 1.5rem !important;
+  box-shadow: none !important;
+}
