@@ -1,9 +1,6 @@
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import PortfolioLayout from './components/layout/PortfolioLayout';
 import Home from './pages/Home';
-import Projects from './pages/Projects';
-import About from './pages/About';
-import Contact from './pages/Contact';
 
 function App() {
   return (
@@ -11,9 +8,10 @@ function App() {
       <Routes>
         <Route element={<PortfolioLayout />}>
           <Route index element={<Home />} />
-          <Route path="proyectos" element={<Projects />} />
-          <Route path="sobre-mi" element={<About />} />
-          <Route path="contacto" element={<Contact />} />
+          <Route path="sobre-mi" element={<Home initialSection="about-me" />} />
+          <Route path="proyectos" element={<Home initialSection="projects" />} />
+          <Route path="habilidades" element={<Home initialSection="skills" />} />
+          <Route path="contacto" element={<Home initialSection="contact" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

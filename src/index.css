@@ -4,51 +4,63 @@
 
 @layer base {
   body {
-    @apply bg-paper text-ink font-sans overflow-x-hidden;
+    @apply bg-[#030014] text-slate-100 font-sans overflow-x-hidden;
   }
 }
 
-/* Editorial scrollbar */
+/* Custom cosmic scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+  background: #030014;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(18, 17, 16, 0.2);
+  background: rgba(139, 92, 246, 0.35);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #ff4d00;
+  background: #22d3ee;
 }
 
-/* Marquee */
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0);
+/* Hexagon badge geometry */
+.hex-badge {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+/* Orbital & star animations */
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
   }
-  100% {
-    transform: translateX(-50%);
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+@keyframes slowSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@keyframes floatBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
-/* Editorial reveal */
-@keyframes editorialReveal {
+@keyframes fadeUp {
   from {
     opacity: 0;
     transform: translateY(14px);
@@ -59,69 +71,71 @@
   }
 }
 
+@keyframes ionBeam {
+  0% {
+    opacity: 1;
+    transform: scaleX(0.2);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.3);
+  }
+}
+
+.animate-orbit {
+  animation: slowSpin 38s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: slowSpinReverse 28s linear infinite;
+}
+
+.animate-float-bob {
+  animation: floatBob 4s ease-in-out infinite;
+}
+
 .animate-reveal {
-  animation: editorialReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Tactile underline sweep */
-.editorial-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.animate-ion-beam {
+  animation: ionBeam 0.55s ease-out forwards;
 }
 
-.editorial-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.editorial-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* SweetAlert2 editorial light styling */
+/* SweetAlert2 Cosmic Theme */
 .swal2-popup {
-  background: #f5f2eb !important;
-  color: #121110 !important;
-  border: 1px solid rgba(18, 17, 16, 0.16) !important;
+  background: #0d0225 !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #2A0E61 !important;
   border-radius: 1rem !important;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
 }
 
 .swal2-title {
-  color: #121110 !important;
-  font-weight: 600 !important;
+  color: #ffffff !important;
 }
 
 .swal2-html-container {
-  color: #645f57 !important;
+  color: #cbd5e1 !important;
 }
 
 .swal2-styled.swal2-confirm {
-  background-color: #121110 !important;
-  color: #f5f2eb !important;
+  background: linear-gradient(to right, #a855f7, #06b6d4) !important;
+  color: #ffffff !important;
   font-weight: 600 !important;
   border-radius: 9999px !important;
   padding: 0.65rem 1.5rem !important;
   box-shadow: none !important;
 }
 
-.swal2-styled.swal2-confirm:hover {
-  background-color: #ff4d00 !important;
-}
-
 .swal2-styled.swal2-cancel {
-  background-color: #ebe6dc !important;
-  color: #121110 !important;
+  background-color: #150f3f !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #2A0E61 !important;
   font-weight: 500 !important;
   border-radius: 9999px !important;
   padding: 0.65rem 1.5rem !important;

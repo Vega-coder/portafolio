@@ -1,42 +1,46 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { FiArrowUpRight, FiCommand, FiMenu, FiX } from 'react-icons/fi';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { FiCommand, FiGithub, FiMail, FiMenu, FiX } from 'react-icons/fi';
 import { PROFILE, PROJECTS } from '../../data/portfolioData';
-import CursorFollower from '../motion/CursorFollower';
-import ScrollProgressBar from '../motion/ScrollProgressBar';
+import StarfieldCanvas from '../cosmic/StarfieldCanvas';
+import ContactMascotFab from '../cosmic/ContactMascotFab';
 import CommandPalette from '../portfolio/CommandPalette';
 import ProjectDrawer from '../portfolio/ProjectDrawer';
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Inicio', end: true },
-  { to: '/proyectos', label: 'Proyectos' },
-  { to: '/sobre-mi', label: 'Sobre mí' },
-  { to: '/contacto', label: 'Contacto' },
+const SECTION_LINKS = [
+  { id: 'about-me', label: 'Sobre mí' },
+  { id: 'projects', label: 'Proyectos' },
+  { id: 'skills', label: 'Habilidades' },
+  { id: 'contact', label: 'Contacto' },
 ];
-
-const getBogotaTime = () => {
-  try {
-    return new Intl.DateTimeFormat('es-CO', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: PROFILE.timezone,
-    }).format(new Date());
-  } catch {
-    return '';
-  }
-};
 
 const PortfolioLayout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerProject, setDrawerProject] = useState(null);
-  const [localTime, setLocalTime] = useState(getBogotaTime);
+  const [activeSection, setActiveSection] = useState('home');
+  const location = useLocation();
+  const navigate = useNavigate();
 
+  // Scroll spy for floating navbar pill
   useEffect(() => {
-    const interval = setInterval(() => setLocalTime(getBogotaTime()), 30000);
-    return () => clearInterval(interval);
-  }, []);
+    const ids = ['home', 'about-me', 'projects', 'skills', 'contact'];
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 180;
+      let current = 'home';
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleShortcut = (event) => {
@@ -49,135 +53,138 @@ const PortfolioLayout = () => {
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
-  const navLinkClass = ({ isActive }) =>
-    `editorial-link text-xs uppercase tracking-[0.12em] font-medium transition-colors ${
-      isActive ? 'text-brand' : 'text-ink-muted hover:text-ink'
-    }`;
+  const scrollToSection = (sectionId) => {
+    setMobileMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate(`/#${sectionId}`);
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink relative">
-      <ScrollProgressBar />
-      <CursorFollower />
+    <div className="min-h-screen flex flex-col bg-[#030014] text-slate-100 relative">
+      <StarfieldCanvas />
 
-      {/* Editorial Header */}
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-sm font-semibold tracking-tight text-ink hover:text-brand transition-colors"
-            >
-              {PROFILE.shortName}
-            </Link>
-            {localTime && (
-              <span className="hidden sm:inline-block font-mono text-[11px] text-ink-muted">
-                COL · {localTime}
-              </span>
-            )}
-          </div>
+      {/* Top Cosmic Event-Horizon Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[280px] bg-gradient-to-b from-purple-600/25 via-indigo-700/10 to-transparent blur-3xl z-0"
+      />
 
-          <nav className="hidden md:flex items-center gap-7" aria-label="Navegación principal">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
+      {/* Fixed Cosmic Navbar */}
+      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/65 backdrop-blur-md border-b border-white/[0.04]">
+        <button
+          type="button"
+          onClick={() => scrollToSection('home')}
+          className="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-100 hover:text-cyan-300 transition-colors"
+        >
+          {PROFILE.shortName}
+        </button>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-ink/15 hover:border-ink text-[11px] font-mono text-ink-muted hover:text-ink transition-colors"
-              aria-label="Abrir índice rápido"
-            >
-              <FiCommand className="w-3 h-3" />
-              <span className="hidden sm:inline">Ctrl K</span>
-            </button>
-
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-brand transition-colors"
-            >
-              <span>GitHub</span>
-              <FiArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-1.5 rounded-full border border-ink/15 text-ink"
-              aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            >
-              {mobileMenuOpen ? <FiX className="w-4 h-4" /> : <FiMenu className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-ink/10 bg-paper px-5 py-4 space-y-2">
-            {NAV_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `block py-2 text-sm font-medium transition-colors ${
-                    isActive ? 'text-brand' : 'text-ink-muted hover:text-ink'
-                  }`
-                }
+        {/* Center floating glassmorphic pill */}
+        <nav
+          aria-label="Navegación principal"
+          className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#7042f861] bg-[#030014]/75 backdrop-blur-md shadow-[0_0_20px_rgba(112,66,248,0.18)]"
+        >
+          {SECTION_LINKS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className={`px-3.5 py-1 rounded-full text-xs font-medium transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-r from-purple-500/30 to-cyan-500/30 text-white border border-purple-400/35'
+                    : 'text-slate-300 hover:text-white'
+                }`}
               >
                 {item.label}
-              </NavLink>
-            ))}
-          </div>
-        )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right icon links */}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#7042f861] bg-[#0d0225]/70 text-[11px] font-mono text-slate-300 hover:text-cyan-300 transition-colors"
+            aria-label="Abrir buscador rápido"
+          >
+            <FiCommand className="w-3.5 h-3.5 text-purple-400" />
+            <span className="hidden sm:inline">Ctrl K</span>
+          </button>
+
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+            className="p-2 rounded-full border border-white/10 bg-[#0d0225]/60 text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 transition-colors"
+          >
+            <FiGithub className="w-4 h-4" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('contact')}
+            aria-label="Contacto"
+            className="hidden sm:inline-flex p-2 rounded-full border border-white/10 bg-[#0d0225]/60 text-slate-200 hover:border-purple-400/50 hover:text-purple-300 transition-colors"
+          >
+            <FiMail className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 rounded-full border border-[#7042f861] bg-[#0d0225]/70 text-slate-200"
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          >
+            {mobileMenuOpen ? <FiX className="w-4 h-4" /> : <FiMenu className="w-4 h-4" />}
+          </button>
+        </div>
       </header>
 
-      <main className="flex-1">
-        <Outlet />
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="fixed top-16 inset-x-0 z-30 md:hidden border-b border-[#2A0E61] bg-[#030014]/95 backdrop-blur-xl px-5 py-4 space-y-2">
+          {SECTION_LINKS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToSection(item.id)}
+              className={`block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                activeSection === item.id
+                  ? 'bg-gradient-to-r from-purple-500/25 to-cyan-500/25 text-white border border-purple-400/30'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <main className="flex-1 relative z-10 pt-16">
+        <Outlet context={{ onOpenProject: setDrawerProject, scrollToSection }} />
       </main>
 
-      <footer className="border-t border-ink/10 mt-20">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-muted">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="font-semibold text-ink">{PROFILE.name}</span>
-            <span className="font-mono">@{PROFILE.handle}</span>
-            <span>{PROFILE.location}</span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="font-mono hover:text-brand transition-colors"
-            >
-              ⌘K Índice
-            </button>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-ink transition-colors"
-            >
-              <span>GitHub</span>
-              <FiArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-            <Link to="/contacto" className="hover:text-ink transition-colors">
-              Contacto
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <ContactMascotFab
+        showHint={activeSection === 'contact'}
+        onNavigateContact={() => scrollToSection('contact')}
+      />
 
       {paletteOpen && (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
           onSelectProject={setDrawerProject}
+          onNavigateSection={scrollToSection}
         />
       )}
 

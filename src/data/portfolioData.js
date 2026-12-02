@@ -1,22 +1,67 @@
 export const PROFILE = {
   name: 'Alejandro León Vega',
-  shortName: 'Alejandro Vega',
+  shortName: 'ALEJANDRO VEGA',
   handle: 'Vega-coder',
-  role: 'Desarrollador Full Stack',
-  headline: 'Diseño y construyo software web rápido, claro y hecho para usarse todos los días.',
-  bio: 'Trabajo con React, TypeScript, Tailwind CSS y Supabase. Convierto procesos complejos —puntos de venta, inventarios, plataformas con IA— en interfaces directas con criterio visual.',
-  location: 'Colombia',
+  role: 'Full-Stack & Frontend Developer',
+  headline: 'Alejandro León Vega',
+  bio: 'Desarrollo plataformas web completas, sistemas administrativos multi-sede y aplicaciones interactivas desde la arquitectura hasta producción.',
+  aboutParagraphs: [
+    'Soy desarrollador Full Stack especializado en React 19, Vite, Tailwind CSS, TypeScript y Supabase. Construyo software diseñado para operar bajo demanda real: puntos de venta, control de inventario por recetas, consolas de monitoreo con IA y comercios electrónicos con arquitectura limpia.',
+    'Trabajo desde Colombia con disponibilidad para proyectos remotos, combinando interfaces rápidas, código modular y pruebas automatizadas con Vitest antes de cada despliegue.',
+  ],
+  location: 'Colombia · Remoto',
   timezone: 'America/Bogota',
   email: 'uwuzzzz07@gmail.com',
   githubUrl: 'https://github.com/Vega-coder',
   availability: 'Disponible para nuevos proyectos',
   stats: [
-    { label: 'Repositorios', value: '20+' },
-    { label: 'Core', value: 'React 19' },
-    { label: 'Backend', value: 'Supabase' },
-    { label: 'Testing', value: 'Vitest' },
+    { label: 'Repositorios en GitHub', value: '20+' },
+    { label: 'Proyectos Clave', value: '7+' },
   ],
 };
+
+export const EXPERIENCE_TIMELINE = [
+  {
+    role: 'Arquitecto & Desarrollador Full Stack',
+    org: 'OCAPLUS · Sistema POS Multi-sede',
+    period: '2026 · Actual',
+    current: true,
+    summary:
+      'Diseño e implementación integral de plataforma gastronómica con mapa de mesas, pantallas KDS de Cocina/Bar, inventario por recetas con mermas y pruebas en Vitest.',
+  },
+  {
+    role: 'Desarrollador Frontend & TypeScript',
+    org: 'SENTINEL URBANO IA',
+    period: '2026',
+    current: false,
+    summary:
+      'Consola táctica interactiva de seguridad urbana asistida por IA, enfocada en priorización de alertas y lectura operativa en tiempo real.',
+  },
+  {
+    role: 'Desarrollador Clean Architecture',
+    org: 'Aroma Premium · E-commerce',
+    period: '2026',
+    current: false,
+    summary:
+      'Tienda en línea estructurada por capas (Dominio, Casos de Uso, Infraestructura y UI) conectada a Supabase.',
+  },
+  {
+    role: 'Desarrollador Web Corporativo',
+    org: 'Inversiones Beaver & Asociados S.A.S.',
+    period: '2026',
+    current: false,
+    summary:
+      'Sitio web corporativo y catálogo de carpintería arquitectónica optimizado para dispositivos móviles y contacto comercial.',
+  },
+  {
+    role: 'Desarrollador Full Stack',
+    org: 'OCA Fundación & Aplicaciones Web',
+    period: '2025 - 2026',
+    current: false,
+    summary:
+      'Sistema de registro y consulta de beneficiarios para fundación, experiencias editoriales web y herramientas de gestión vehicular.',
+  },
+];
 
 export const PROJECT_CATEGORIES = [
   'Todos',
@@ -30,30 +75,25 @@ export const PROJECTS = [
     id: 'ocaplus',
     code: '01',
     title: 'OCAPLUS',
-    subtitle: 'Sistema POS y operación gastronómica multi-sede',
+    subtitle: 'Sistema POS, KDS & Inventario Gastronómico Multi-sede',
     category: 'Full Stack',
     visibility: 'Privado',
     featured: true,
     year: '2026',
     demoType: 'pos',
-    theme: {
-      bg: '#1c1410',
-      ink: '#f7f1e8',
-      muted: '#b9aa9c',
-      accent: '#ff5c1a',
-      badge: 'POS · KDS · Inventario',
-    },
+    previewAccent: 'from-purple-600/35 via-indigo-900/50 to-cyan-500/20',
+    previewDomain: 'ocaplus.app',
+    previewMetric: 'POS · KDS · Recetas',
     summary:
-      'Punto de venta, mapa de mesas, pantallas de cocina y bar (KDS), descuento de inventario por recetas y control de caja por turnos.',
+      'Punto de venta, mapa de mesas, comandas en Cocina/Bar, descuento automático por recetas y control de caja por turnos.',
     problem:
       'Unificar toma de pedidos, comandas en cocina y descuento real de insumos por receta sin frenar la operación en horas pico.',
     solution:
-      'Aplicación SPA en React 19 + Vite con borradores persistentes por mesa, aislamiento multi-inquilino en Supabase, impresión térmica 80mm y pruebas unitarias en Vitest.',
+      'SPA en React 19 + Vite con borradores por mesa, aislamiento multi-inquilino en Supabase, impresión térmica 80mm y pruebas en Vitest.',
     highlights: [
       'Mapa de mesas con borradores automáticos y división de cuenta',
       'KDS separado para Cocina y Bar con alertas sonoras',
-      'Propagación de costos de compra hacia recetas y mermas',
-      'Suite Vitest para pagos, lotes de producción y deducciones',
+      'Descuento por recetas, mermas y pruebas unitarias en Vitest',
     ],
     tech: ['React 19', 'Vite', 'Tailwind CSS', 'Supabase', 'Vitest', 'Recharts', 'jsPDF'],
     githubUrl: null,
@@ -62,29 +102,25 @@ export const PROJECTS = [
     id: 'sentinel-urbano-ia',
     code: '02',
     title: 'SENTINEL URBANO IA',
-    subtitle: 'Plataforma interactiva de seguridad urbana',
+    subtitle: 'Plataforma Inteligente de Seguridad Urbana con IA',
     category: 'Frontend & UI',
     visibility: 'Público',
     featured: true,
     year: '2026',
     demoType: 'sentinel',
-    theme: {
-      bg: '#0f1c2e',
-      ink: '#eef4fb',
-      muted: '#9bb0ca',
-      accent: '#5ea8ff',
-      badge: 'TypeScript · IA Urbana',
-    },
+    previewAccent: 'from-cyan-500/30 via-slate-900/70 to-purple-600/25',
+    previewDomain: 'sentinel-urbano-ia',
+    previewMetric: 'TypeScript · IA Urbana',
     summary:
-      'Demo interactiva de monitoreo urbano asistido por IA para clasificar alertas, priorizar incidentes y visualizar zonas críticas.',
+      'Demo funcional e interactiva de monitoreo urbano asistido por IA para clasificar alertas y visualizar zonas críticas.',
     problem:
       'Convertir flujos dispersos de reportes urbanos en una consola operativa clara y accionable en segundos.',
     solution:
-      'Interfaz tipada en TypeScript con filtrado de incidentes por prioridad, estado en tiempo real y lectura rápida de alto contraste.',
+      'Interfaz tipada en TypeScript con filtrado de incidentes por prioridad, estado en tiempo real y diseño de alto contraste.',
     highlights: [
       'Modelado estricto con TypeScript',
       'Simulación interactiva de alertas y priorización',
-      'Diseño táctico de baja fatiga visual',
+      'Consola táctica optimizada para lectura inmediata',
     ],
     tech: ['TypeScript', 'React', 'Tailwind CSS', 'IA Aplicada'],
     githubUrl: 'https://github.com/Vega-coder/sentinel-urbano-ia',
@@ -93,21 +129,17 @@ export const PROJECTS = [
     id: 'aroma-premium',
     code: '03',
     title: 'Aroma Premium',
-    subtitle: 'E-commerce de perfumería · Clean Architecture',
+    subtitle: 'E-commerce de Perfumería · Clean Architecture',
     category: 'Full Stack',
     visibility: 'Privado',
     featured: true,
     year: '2026',
     demoType: 'clean-arch',
-    theme: {
-      bg: '#241e18',
-      ink: '#f6efe4',
-      muted: '#bfb2a0',
-      accent: '#e09f5a',
-      badge: 'E-commerce · Clean Arch',
-    },
+    previewAccent: 'from-fuchsia-600/25 via-purple-950/60 to-amber-500/20',
+    previewDomain: 'aroma-premium',
+    previewMetric: 'Clean Architecture',
     summary:
-      'Tienda en línea estructurada por capas (dominio, casos de uso, infraestructura y UI) con catálogo filtrable y respaldo en Supabase.',
+      'Tienda en línea estructurada por capas (dominio, casos de uso, infraestructura y UI) con respaldo en Supabase.',
     problem:
       'Evitar que la lógica comercial de catálogo, precios y pedidos quede acoplada a componentes visuales.',
     solution:
@@ -115,7 +147,7 @@ export const PROJECTS = [
     highlights: [
       'Capas desacopladas de dominio, casos de uso e infraestructura',
       'Catálogo filtrable por familia olfativa y presentación',
-      'Integración directa con Supabase',
+      'Persistencia y gestión directa en Supabase',
     ],
     tech: ['React', 'Vite', 'Tailwind CSS', 'Supabase', 'Clean Architecture'],
     githubUrl: null,
@@ -123,30 +155,26 @@ export const PROJECTS = [
   {
     id: 'inversiones-beaver',
     code: '04',
-    title: 'Inversiones Beaver & Asociados',
-    subtitle: 'Web corporativa y catálogo de carpintería arquitectónica',
+    title: 'Inversiones Beaver',
+    subtitle: 'Web Corporativa & Catálogo de Carpintería Arquitectónica',
     category: 'Corporativo & Web',
     visibility: 'Público',
     featured: true,
     year: '2026',
     demoType: 'catalog',
-    theme: {
-      bg: '#18241d',
-      ink: '#eff4ef',
-      muted: '#a3b8ab',
-      accent: '#d97736',
-      badge: 'Catálogo · Carpintería',
-    },
+    previewAccent: 'from-emerald-500/25 via-slate-900/70 to-purple-600/20',
+    previewDomain: 'inversiones-beaver',
+    previewMetric: 'Catálogo · S.A.S.',
     summary:
-      'Sitio corporativo y catálogo digital para exhibir proyectos de carpintería arquitectónica, acabados y contacto comercial.',
+      'Portal corporativo y catálogo digital para exhibir proyectos de carpintería arquitectónica, acabados y contacto comercial.',
     problem:
       'Mostrar acabados y líneas de fabricación de forma ordenada y rápida para constructoras y clientes finales.',
     solution:
-      'Catálogo modular en JavaScript y Tailwind con navegación directa por líneas arquitectónicas y tiempos de carga mínimos.',
+      'Catálogo modular en JavaScript y Tailwind con navegación directa por líneas arquitectónicas y carga inmediata.',
     highlights: [
       'Catálogo visual por tipo de proyecto y acabado',
       'Diseño responsive pensado para visitas en obra desde móvil',
-      'Contacto directo sin pasos innecesarios',
+      'Canales directos de cotización comercial',
     ],
     tech: ['JavaScript', 'React', 'Tailwind CSS', 'Vite'],
     githubUrl: 'https://github.com/Vega-coder/inversiones-beaver',
@@ -155,19 +183,15 @@ export const PROJECTS = [
     id: 'oca-fundacion',
     code: '05',
     title: 'OCA Fundación',
-    subtitle: 'Sistema web de gestión y consulta de personas',
+    subtitle: 'Sistema Web de Gestión y Consultas de Personas',
     category: 'Full Stack',
     visibility: 'Privado',
     featured: false,
     year: '2026',
     demoType: 'foundation',
-    theme: {
-      bg: '#26141a',
-      ink: '#f9eff2',
-      muted: '#c5a5b0',
-      accent: '#f472b6',
-      badge: 'Gestión Social · Supabase',
-    },
+    previewAccent: 'from-violet-600/30 via-indigo-950/70 to-pink-500/20',
+    previewDomain: 'oca-fundacion',
+    previewMetric: 'Gestión · Supabase',
     summary:
       'Sistema administrativo para registro, consulta rápida y seguimiento de beneficiarios en una fundación.',
     problem:
@@ -176,7 +200,7 @@ export const PROJECTS = [
       'Aplicación web en React y Tailwind respaldada por Supabase con consultas instantáneas.',
     highlights: [
       'Búsqueda instantánea de beneficiarios',
-      'Centralización segura en Supabase',
+      'Centralización segura en la nube con Supabase',
       'Flujos simples para operación diaria',
     ],
     tech: ['React', 'Tailwind CSS', 'Supabase', 'JavaScript'],
@@ -186,29 +210,25 @@ export const PROJECTS = [
     id: 'boda-daniela-lisandro',
     code: '06',
     title: 'Daniela & Lisandro',
-    subtitle: 'Invitación digital interactiva',
+    subtitle: 'Invitación Digital Interactiva',
     category: 'Corporativo & Web',
     visibility: 'Público',
     featured: false,
     year: '2026',
     demoType: 'event',
-    theme: {
-      bg: '#281e1c',
-      ink: '#fbf3f1',
-      muted: '#ceb8b3',
-      accent: '#e8907e',
-      badge: 'Editorial · Evento',
-    },
+    previewAccent: 'from-rose-500/25 via-purple-950/60 to-cyan-500/20',
+    previewDomain: 'boda-daniela-lisandro',
+    previewMetric: 'UI Editorial · Evento',
     summary:
       'Invitación editorial web con itinerario, mapa, cuenta regresiva y confirmación de asistencia mobile-first.',
     problem:
       'Crear una pieza digital sobria y fácil de abrir desde cualquier enlace compartido por WhatsApp.',
     solution:
-      'HTML, CSS artesanal y JavaScript ligero sin sobrecarga de frameworks pesados.',
+      'HTML, CSS artesanal y JavaScript ligero sin sobrecarga de dependencias.',
     highlights: [
       'Estética editorial adaptada a pantallas móviles',
       'Secciones interactivas de itinerario y ubicación',
-      'Carga instantánea',
+      'Carga instantánea en navegador móvil',
     ],
     tech: ['HTML5', 'CSS3', 'JavaScript'],
     githubUrl: 'https://github.com/Vega-coder/boda-daniela-lisandro',
@@ -217,19 +237,15 @@ export const PROJECTS = [
     id: 'micarroaldia',
     code: '07',
     title: 'MiCarroAlDia',
-    subtitle: 'Control de mantenimientos y documentos vehiculares',
+    subtitle: 'Control de Mantenimientos y Documentos Vehiculares',
     category: 'Frontend & UI',
     visibility: 'Público',
     featured: false,
     year: '2026',
     demoType: 'vehicle',
-    theme: {
-      bg: '#131d26',
-      ink: '#eef3f7',
-      muted: '#9db0c0',
-      accent: '#ff6b35',
-      badge: 'Web App · Utilidad',
-    },
+    previewAccent: 'from-sky-500/25 via-slate-900/70 to-indigo-600/25',
+    previewDomain: 'micarroaldia',
+    previewMetric: 'Web App · JavaScript',
     summary:
       'Aplicación web ligera para llevar el historial de mantenimientos, SOAT y técnico-mecánica al día.',
     problem:
@@ -239,7 +255,7 @@ export const PROJECTS = [
     highlights: [
       'Seguimiento de vencimientos clave',
       'Historial ordenado por kilometraje y fecha',
-      'Código abierto en GitHub',
+      'Repositorio público disponible en GitHub',
     ],
     tech: ['JavaScript', 'HTML5', 'CSS3'],
     githubUrl: 'https://github.com/Vega-coder/MiCarroAlDia',
@@ -249,7 +265,7 @@ export const PROJECTS = [
 export const TECH_STACK = [
   {
     group: 'Frontend & UI',
-    description: 'Interfaces rápidas, accesibles y de lectura clara.',
+    description: 'Interfaces rápidas, accesibles y reactivas.',
     items: [
       { name: 'React 19', level: 'Principal' },
       { name: 'Vite', level: 'Principal' },
@@ -286,23 +302,23 @@ export const TECH_STACK = [
 
 export const ENGINEERING_PILLARS = [
   {
-    title: 'Menos ruido, más utilidad',
+    title: 'Arquitectura Modular',
     description:
-      'Cada pantalla responde a una tarea concreta del usuario. Sin adornos que estorben la lectura ni flujos redundantes.',
+      'Separación limpia entre vistas, servicios de datos y utilidades puras para escalar sin fricción.',
   },
   {
-    title: 'Lógica desacoplada',
+    title: 'Calidad Verificada',
     description:
-      'Separación entre estado de UI, servicios de datos y funciones puras para mantener y testear sin romper el resto.',
+      'Reglas estrictas de ESLint y pruebas unitarias con Vitest sobre lógica crítica de negocio.',
   },
   {
-    title: 'Validado con Vitest',
+    title: 'Interfaces Rápidas',
     description:
-      'Reglas sensibles —pagos, inventario, filtros y validaciones— cubiertas con pruebas unitarias rápidas.',
+      'Experiencias SPA responsivas optimizadas con Vite y Tailwind CSS.',
   },
   {
-    title: 'Entrega continua',
+    title: 'Despliegue Continuo',
     description:
-      'Builds ligeros en Vite, linting estricto y rutas SPA configuradas para producción en Vercel.',
+      'Flujo profesional en Git/GitHub y publicación inmediata en Vercel.',
   },
 ];

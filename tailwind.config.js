@@ -7,19 +7,15 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        'paper': '#f5f2eb',
-        'paper-alt': '#ebe6dc',
-        'ink': '#121110',
-        'ink-muted': '#645f57',
-        'brand': '#ff4d00',
-        'brand-hover': '#e04300',
-        'dark': '#181715',
-        'darker': '#121110',
+        'void': '#030014',
+        'cosmic': '#0d0225',
+        'nebula': '#2A0E61',
+        'brand': '#a855f7',
+        'brand-cyan': '#22d3ee',
       }
     },
   },
