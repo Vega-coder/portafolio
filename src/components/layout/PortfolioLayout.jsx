@@ -70,7 +70,7 @@ const PortfolioLayout = () => {
       <StarfieldCanvas />
 
       {/* Fixed Cosmic Navbar (transparent over the glowing black hole) */}
-      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/35 backdrop-blur-md">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/20 backdrop-blur-[6px]">
         <button
           type="button"
           onClick={() => scrollToSection('home')}
