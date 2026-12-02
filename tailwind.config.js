@@ -6,11 +6,15 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
       colors: {
         'brand': '#ff6b00',
         'brand-hover': '#e66000',
-        'dark': '#0f172a',
-        'darker': '#0a0f1d'
+        'dark': '#111114',
+        'darker': '#09090b',
       }
     },
   },

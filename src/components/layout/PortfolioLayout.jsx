@@ -1,157 +1,191 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import {
-  FiCode,
-  FiFolder,
-  FiGithub,
-  FiHome,
-  FiMail,
-  FiMenu,
-  FiUser,
-  FiX,
-} from 'react-icons/fi';
-import { PROFILE } from '../../data/portfolioData';
+import { FiArrowUpRight, FiCommand, FiMenu, FiX } from 'react-icons/fi';
+import { PROFILE, PROJECTS } from '../../data/portfolioData';
+import CommandPalette from '../portfolio/CommandPalette';
+import ProjectDrawer from '../portfolio/ProjectDrawer';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Inicio', icon: FiHome, end: true },
-  { to: '/proyectos', label: 'Proyectos', icon: FiFolder },
-  { to: '/sobre-mi', label: 'Sobre mí', icon: FiUser },
-  { to: '/contacto', label: 'Contacto', icon: FiMail },
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/proyectos', label: 'Proyectos' },
+  { to: '/sobre-mi', label: 'Sobre mí' },
+  { to: '/contacto', label: 'Contacto' },
 ];
+
+const getBogotaTime = () => {
+  try {
+    return new Intl.DateTimeFormat('es-CO', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: PROFILE.timezone,
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+};
 
 const PortfolioLayout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [drawerProject, setDrawerProject] = useState(null);
+  const [localTime, setLocalTime] = useState(getBogotaTime);
+
+  useEffect(() => {
+    const interval = setInterval(() => setLocalTime(getBogotaTime()), 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${
+    `px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
       isActive
-        ? 'bg-brand text-white shadow-lg shadow-brand/20'
-        : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
+        ? 'text-white bg-white/[0.08]'
+        : 'text-zinc-400 hover:text-zinc-100'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-darker text-slate-100">
-      {/* Top navigation */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-darker/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col bg-darker text-zinc-100 relative">
+      {/* Subtle minimalist dot background at top */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-grid-minimal [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+
+      {/* Minimalist Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-darker/80 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 h-14 flex items-center justify-between gap-4">
           <Link
             to="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2.5 group"
+            className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-zinc-100 hover:text-white"
           >
-            <span className="w-9 h-9 rounded-xl bg-dark border border-brand/40 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
-              <FiCode className="w-5 h-5" />
-            </span>
-            <div className="leading-tight">
-              <span className="block text-sm font-extrabold tracking-tight text-white">
-                {PROFILE.shortName}
-              </span>
-              <span className="block text-[11px] font-medium text-slate-400">
-                @{PROFILE.handle}
-              </span>
-            </div>
+            <span className="w-2 h-2 rounded-full bg-brand" />
+            <span>{PROFILE.shortName}</span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Navegación principal">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
 
-          {/* Desktop CTA + Mobile Toggle */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-white/10 bg-dark/80 hover:border-white/20 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
+              aria-label="Abrir paleta de comandos"
+            >
+              <FiCommand className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline font-mono text-[11px]">Ctrl K</span>
+            </button>
+
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-700 bg-dark hover:border-brand/60 hover:text-brand text-xs font-bold text-slate-200 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition-colors"
             >
-              <FiGithub className="w-4 h-4" />
               <span>GitHub</span>
+              <FiArrowUpRight className="w-3.5 h-3.5" />
             </a>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-xl border border-slate-800 bg-dark text-slate-200 hover:border-brand/60 hover:text-brand transition-colors"
+              className="md:hidden p-1.5 rounded-lg border border-white/10 text-zinc-300 hover:text-white"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             >
-              {mobileMenuOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
+              {mobileMenuOpen ? <FiX className="w-4 h-4" /> : <FiMenu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-dark px-4 py-3 space-y-1.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                      isActive
-                        ? 'bg-brand text-white'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                    }`
-                  }
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
+          <div className="md:hidden border-t border-white/[0.07] bg-dark px-5 py-3 space-y-1">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  `block px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-white/[0.08] text-white'
+                      : 'text-zinc-400 hover:text-white'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </div>
         )}
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-dark/60 mt-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
-          <div className="text-center sm:text-left">
-            <p className="font-semibold text-slate-200">
-              {PROFILE.name} · <span className="text-brand">@{PROFILE.handle}</span>
-            </p>
-            <p className="text-xs mt-1">
-              Construido con React 19, Vite, Tailwind CSS y arquitectura inspirada en OCAPLUS.
-            </p>
+      <footer className="relative z-10 border-t border-white/[0.07] mt-20">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="text-zinc-300 font-medium">{PROFILE.name}</span>
+            {localTime && (
+              <span className="font-mono">
+                {PROFILE.location} · {localTime}
+              </span>
+            )}
           </div>
+
           <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="font-mono hover:text-zinc-200 transition-colors"
+            >
+              ⌘K Menú rápido
+            </button>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-brand transition-colors"
+              className="inline-flex items-center gap-1 hover:text-zinc-200 transition-colors"
             >
-              <FiGithub className="w-4 h-4" />
               <span>GitHub</span>
+              <FiArrowUpRight className="w-3.5 h-3.5" />
             </a>
-            <Link
-              to="/contacto"
-              className="inline-flex items-center gap-1.5 hover:text-brand transition-colors"
-            >
-              <FiMail className="w-4 h-4" />
-              <span>Contacto</span>
+            <Link to="/contacto" className="hover:text-zinc-200 transition-colors">
+              Contacto
             </Link>
           </div>
         </div>
       </footer>
+
+      {paletteOpen && (
+        <CommandPalette
+          onClose={() => setPaletteOpen(false)}
+          onSelectProject={setDrawerProject}
+        />
+      )}
+
+      <ProjectDrawer
+        project={drawerProject}
+        projects={PROJECTS}
+        onSelectProject={setDrawerProject}
+        onClose={() => setDrawerProject(null)}
+      />
     </div>
   );
 };

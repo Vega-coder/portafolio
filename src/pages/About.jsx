@@ -1,131 +1,127 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiCheck, FiGithub, FiLayers, FiTerminal } from 'react-icons/fi';
-import { PROFILE } from '../data/portfolioData';
+import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
+import { PROFILE, PROJECTS } from '../data/portfolioData';
+import ProjectDrawer from '../components/portfolio/ProjectDrawer';
 import TechStackSection from '../components/portfolio/TechStackSection';
 
 const WORKFLOW_STEPS = [
   {
     step: '01',
-    title: 'Análisis del dominio',
+    title: 'Entender la operación real',
     description:
-      'Entiendo los flujos operativos reales del negocio (ventas, inventarios, permisos o experiencia de cliente) antes de escribir código.',
+      'Antes de definir componentes o tablas, mapeo quién usa la herramienta, bajo qué presión trabaja y qué errores no se pueden permitir.',
   },
   {
     step: '02',
-    title: 'Arquitectura modular en React',
+    title: 'Arquitectura simple y modular',
     description:
-      'Organizo el proyecto por contextos, servicios, páginas y utilidades puras, reutilizando patrones sólidos como en OCAPLUS.',
+      'Contextos acotados, servicios de datos limpios y utilidades puras. Lo suficientemente ordenado para crecer sin sobreingeniería.',
   },
   {
     step: '03',
-    title: 'Diseño de interfaz y feedback claro',
+    title: 'Interfaz rápida e intencional',
     description:
-      'Interfaces responsive con Tailwind CSS, iconografía consistente y confirmaciones claras con SweetAlert2 para evitar errores operativos.',
+      'Jerarquía visual clara, atajos de teclado cuando suman velocidad y respuestas inmediatas ante cada acción del usuario.',
   },
   {
     step: '04',
-    title: 'Pruebas y despliegue continuo',
+    title: 'Verificación y producción',
     description:
-      'Validación con ESLint y pruebas unitarias en Vitest, empaquetado con Vite y publicación lista para Vercel.',
+      'ESLint sin advertencias, pruebas unitarias con Vitest en la lógica sensible y despliegues limpios en Vercel.',
   },
 ];
 
 const About = () => {
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
-      {/* Intro */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-5">
-          <span className="text-xs font-bold uppercase tracking-widest text-brand">
-            Sobre mí
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-            Diseño y desarrollo software web orientado a resultados reales.
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Soy <strong className="text-white">{PROFILE.name}</strong> ({PROFILE.handle}),
-            desarrollador enfocado en construir aplicaciones web completas con{' '}
-            <strong className="text-white">React 19, Vite, Tailwind CSS y Supabase</strong>.
-          </p>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Mi experiencia abarca desde sistemas administrativos exigentes como{' '}
-            <strong className="text-white">OCAPLUS</strong> (con POS, KDS, recetas, turnos y
-            múltiples roles) hasta plataformas interactivas con IA como{' '}
-            <strong className="text-white">SENTINEL URBANO IA</strong> y sitios corporativos a
-            medida.
-          </p>
+  const [activeStep, setActiveStep] = useState(0);
+  const [drawerProject, setDrawerProject] = useState(null);
 
-          <div className="flex flex-wrap gap-3 pt-2">
+  return (
+    <div className="max-w-5xl mx-auto px-5 sm:px-6 py-12 sm:py-16 space-y-20">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="lg:col-span-7 space-y-5">
+          <p className="font-mono text-xs text-brand">Sobre mí</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
+            Construyo interfaces y sistemas pensados para el día a día.
+          </h1>
+          <div className="space-y-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            <p>
+              Soy <span className="text-zinc-200 font-medium">{PROFILE.name}</span> (@{PROFILE.handle}).
+              Me especializo en aplicaciones web con React, Vite, Tailwind CSS y Supabase.
+            </p>
+            <p>
+              He desarrollado desde sistemas administrativos y puntos de venta multi-sede como{' '}
+              <span className="text-zinc-200 font-medium">OCAPLUS</span> hasta consolas
+              interactivas con IA (<span className="text-zinc-200 font-medium">SENTINEL URBANO IA</span>),
+              e-commerce bajo Clean Architecture y portales corporativos.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               to="/proyectos"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition-colors"
             >
               <span>Ver proyectos</span>
-              <FiArrowRight className="w-4 h-4" />
+              <FiArrowRight className="w-3.5 h-3.5" />
             </Link>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 bg-dark hover:border-brand/60 text-slate-200 text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-white/10 bg-dark hover:border-white/25 text-xs font-medium text-zinc-200 transition-colors"
             >
-              <FiGithub className="w-4 h-4" />
-              <span>Perfil en GitHub</span>
+              <span>GitHub</span>
+              <FiArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl border border-slate-800 bg-dark/80 p-6 space-y-4">
-          <div className="flex items-center gap-2.5 text-brand font-bold text-sm">
-            <FiTerminal className="w-4 h-4" />
-            <span>Base técnica de este portafolio</span>
+        {/* Interactive Workflow Explorer */}
+        <div className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-dark/70 p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+            <span className="font-mono text-xs text-zinc-400">Proceso de trabajo</span>
+            <span className="font-mono text-[11px] text-brand">
+              {WORKFLOW_STEPS[activeStep].step} / 0{WORKFLOW_STEPS.length}
+            </span>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            Este portafolio replica intencionalmente la arquitectura y el stack de{' '}
-            <span className="text-slate-200 font-semibold">OCAPLUS</span> para garantizar
-            consistencia, velocidad y mantenibilidad:
-          </p>
-          <ul className="space-y-2.5 text-xs text-slate-200">
-            {[
-              'React 19 + React Router v7 para navegación SPA fluida',
-              'Vite 8 con compilación ultrarrápida y HMR',
-              'Tailwind CSS v3 con paleta dark/darker y acento #ff6b00',
-              'Vitest + ESLint para calidad y pruebas automatizadas',
-              'Configuración vercel.json lista para despliegue inmediato',
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <FiCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-                <span>{item}</span>
-              </li>
+
+          <div className="flex gap-1.5">
+            {WORKFLOW_STEPS.map((item, idx) => (
+              <button
+                key={item.step}
+                type="button"
+                onClick={() => setActiveStep(idx)}
+                className={`flex-1 py-1.5 rounded-md font-mono text-xs transition-colors ${
+                  activeStep === idx
+                    ? 'bg-brand text-white font-semibold'
+                    : 'bg-darker text-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                {item.step}
+              </button>
             ))}
-          </ul>
+          </div>
+
+          <div className="space-y-2 pt-1 min-h-[104px]">
+            <h2 className="text-base font-semibold text-white">
+              {WORKFLOW_STEPS[activeStep].title}
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              {WORKFLOW_STEPS[activeStep].description}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Workflow */}
-      <section className="space-y-6">
-        <div className="flex items-center gap-2 text-brand text-xs font-bold uppercase tracking-widest">
-          <FiLayers className="w-4 h-4" />
-          <span>Metodología de desarrollo</span>
-        </div>
+      <TechStackSection onSelectProject={setDrawerProject} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {WORKFLOW_STEPS.map((item) => (
-            <div
-              key={item.step}
-              className="rounded-2xl border border-slate-800 bg-dark/70 p-5 space-y-3"
-            >
-              <span className="inline-block text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-brand/15 text-brand border border-brand/25">
-                Paso {item.step}
-              </span>
-              <h2 className="text-base font-bold text-white">{item.title}</h2>
-              <p className="text-xs text-slate-400 leading-relaxed">{item.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <TechStackSection />
+      <ProjectDrawer
+        project={drawerProject}
+        projects={PROJECTS}
+        onSelectProject={setDrawerProject}
+        onClose={() => setDrawerProject(null)}
+      />
     </div>
   );
 };
