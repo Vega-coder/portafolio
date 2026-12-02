@@ -13,8 +13,8 @@ export default {
       colors: {
         'brand': '#ff6b00',
         'brand-hover': '#e66000',
-        'dark': '#111114',
-        'darker': '#09090b',
+        'dark': '#0f1624',
+        'darker': '#070a12',
       }
     },
   },

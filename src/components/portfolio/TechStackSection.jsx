@@ -17,22 +17,25 @@ const TechStackSection = ({ onSelectProject }) => {
     <section className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-brand mb-1">Stack</p>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+          <p className="font-mono text-xs text-brand mb-1">Stack interactivo</p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             Tecnologías que uso en producción
           </h2>
         </div>
-        <p className="text-xs text-zinc-500">
-          Haz clic en una tecnología para ver en qué proyectos la he aplicado.
+        <p className="text-xs text-slate-400">
+          Haz clic en una tecnología para filtrar en qué proyectos vive.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.08]">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {TECH_STACK.map((category) => (
-          <div key={category.group} className="bg-darker p-6 space-y-4">
+          <div
+            key={category.group}
+            className="rounded-2xl border border-white/[0.08] bg-dark/65 backdrop-blur-sm p-6 space-y-4 hover:border-white/20 transition-colors"
+          >
             <div>
               <h3 className="text-sm font-semibold text-white">{category.group}</h3>
-              <p className="text-xs text-zinc-500 mt-1">{category.description}</p>
+              <p className="text-xs text-slate-400 mt-1">{category.description}</p>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
@@ -45,10 +48,10 @@ const TechStackSection = ({ onSelectProject }) => {
                     onClick={() =>
                       setSelectedTech((prev) => (prev === item.name ? null : item.name))
                     }
-                    className={`px-2.5 py-1 rounded-lg font-mono text-xs border transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg font-mono text-xs border transition-all active:scale-95 ${
                       isSelected
-                        ? 'border-brand bg-brand/15 text-white'
-                        : 'border-white/[0.08] bg-dark text-zinc-300 hover:border-white/25 hover:text-white'
+                        ? 'border-brand bg-brand text-white font-semibold shadow-md shadow-brand/25'
+                        : 'border-white/[0.08] bg-darker/80 text-slate-300 hover:border-brand/50 hover:text-white'
                     }`}
                   >
                     {item.name}
@@ -61,9 +64,9 @@ const TechStackSection = ({ onSelectProject }) => {
       </div>
 
       {selectedTech && (
-        <div className="rounded-xl border border-white/[0.08] bg-dark/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3 animate-reveal">
+        <div className="rounded-2xl border border-brand/30 bg-dark/85 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 animate-reveal">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-mono text-zinc-400">
+            <span className="font-mono text-slate-300">
               Proyectos con <strong className="text-brand">{selectedTech}</strong>:
             </span>
             {matchingProjects.length > 0 ? (
@@ -72,21 +75,21 @@ const TechStackSection = ({ onSelectProject }) => {
                   key={project.id}
                   type="button"
                   onClick={() => onSelectProject && onSelectProject(project)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.07] hover:bg-brand text-white transition-colors"
                 >
                   <span>{project.title}</span>
-                  <FiArrowUpRight className="w-3 h-3 text-zinc-400" />
+                  <FiArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               ))
             ) : (
-              <span className="text-zinc-500">Aplicado en arquitectura transversal y tooling.</span>
+              <span className="text-slate-400">Aplicado en arquitectura transversal y tooling.</span>
             )}
           </div>
 
           <button
             type="button"
             onClick={() => setSelectedTech(null)}
-            className="font-mono text-[11px] text-zinc-500 hover:text-zinc-200"
+            className="font-mono text-[11px] text-slate-400 hover:text-white"
           >
             Limpiar
           </button>
