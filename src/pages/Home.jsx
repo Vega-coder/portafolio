@@ -36,7 +36,7 @@ const Home = ({ initialSection = null }) => {
               <span>{PROFILE.role}</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] bg-gradient-to-r from-white via-purple-200 to-cyan-400 bg-clip-text text-transparent">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.08] text-hero-gradient">
               {PROFILE.headline}
             </h1>
 

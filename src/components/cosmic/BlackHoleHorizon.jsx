@@ -50,37 +50,42 @@ const FRAGMENT_SHADER = `
     float r = length(p);
     float angle = atan(p.y, p.x);
 
-    // 1. Multi-ring concentric gravitational lensing + smooth funnel shoulder blend
-    float nRing = fbm(vec2(angle * 3.0 - u_time * 0.55, r * 5.0 - u_time * 0.25));
-    float ring1 = exp(-abs(r - (1.02 + (nRing - 0.5) * 0.025)) * 17.0);
-    float ring2 = exp(-abs(r - (1.20 + (nRing - 0.5) * 0.04)) * 9.5) * 0.72;
-    float ring3 = exp(-abs(r - 1.44) * 5.2) * 0.48;
-    float wideHalo = exp(-max(0.0, r - 0.95) * 1.65) * 0.62;
+    // 1. Multi-ring concentric gravitational lensing + clearly visible swirling purple waves
+    float swirlA = sin(angle * 3.0 - u_time * 2.6 + r * 7.5);
+    float swirlB = cos(angle * 5.0 + u_time * 1.9 - r * 5.0);
+    float nRing = fbm(vec2(angle * 3.2 - u_time * 1.55, r * 5.5 - u_time * 0.75));
+    float rimPulse = 0.72 + 0.38 * swirlA + 0.25 * swirlB + 0.45 * (nRing - 0.5);
+
+    float ring1 = exp(-abs(r - (1.02 + (nRing - 0.5) * 0.045 + swirlA * 0.014)) * 16.5);
+    float ring2 = exp(-abs(r - (1.20 + (nRing - 0.5) * 0.06)) * 8.5) * (0.65 + 0.45 * rimPulse);
+    float ring3 = exp(-abs(r - (1.46 + swirlB * 0.03)) * 4.8) * (0.45 + 0.45 * nRing);
+    float wideHalo = exp(-max(0.0, r - 0.95) * 1.55) * (0.55 + 0.25 * rimPulse);
 
     // Brighten upper crown behind the navbar and the lower circular cradle
-    float bowlWeight = smoothstep(-0.35, 0.5, p.y) * 0.95 + 0.18;
+    float bowlWeight = smoothstep(-0.35, 0.5, p.y) * 0.95 + 0.22;
     float crownWeight = smoothstep(0.15, -0.95, p.y) * 0.95;
-    float ringTotal = (ring1 * 1.4 + ring2 + ring3 + wideHalo) * max(bowlWeight, crownWeight);
+    float ringTotal = (ring1 * (1.28 + 0.28 * swirlA) + ring2 + ring3 + wideHalo) * max(bowlWeight, crownWeight);
 
     // Extra soft vertical column glow rising through the navbar pill
-    float topCorona = exp(-pow(p.x / 0.95, 2.0)) * smoothstep(0.4, -1.35, p.y) * 0.85;
+    float topCorona = exp(-pow(p.x / 0.95, 2.0)) * smoothstep(0.4, -1.35, p.y) * (0.78 + 0.14 * sin(u_time * 2.1));
 
-    // 2. Smooth funneling horizontal accretion sheet (bell-shaped transition into the bowl)
+    // 2. Smooth funneling horizontal accretion sheet with fast flowing plasma waves
     float funnelDrop = 0.62 * exp(-pow(abs(p.x) / 1.55, 2.2));
     float sheetY = p.y - funnelDrop * smoothstep(0.0, 1.0, abs(p.x) * 0.35);
     float dy = abs(sheetY);
 
-    float nDisk = fbm(vec2(p.x * 1.35 - u_time * 0.52, p.y * 9.5 + u_time * 0.18));
-    float nStreaks = fbm(vec2(p.x * 2.6 - u_time * 0.85, p.y * 16.0));
+    float nDisk = fbm(vec2(p.x * 1.45 - u_time * 1.45, p.y * 9.5 + u_time * 0.45));
+    float nStreaks = fbm(vec2(p.x * 2.9 - u_time * 2.2, p.y * 16.0));
+    float flowWave = 0.78 + 0.28 * sin(p.x * 3.8 - u_time * 3.2);
 
     float horizSpread = exp(-pow(p.x / 3.9, 2.0));
-    float diskCore = exp(-dy * (18.0 - 7.5 * exp(-abs(p.x) * 0.5))) * (0.72 + 0.45 * nDisk);
-    float diskSheath = exp(-dy * 4.5) * (0.42 + 0.68 * nStreaks);
-    float diskMist = exp(-dy * 1.85) * (0.28 + 0.55 * nDisk);
+    float diskCore = exp(-dy * (18.0 - 7.5 * exp(-abs(p.x) * 0.5))) * (0.65 + 0.55 * nDisk) * flowWave;
+    float diskSheath = exp(-dy * 4.3) * (0.4 + 0.75 * nStreaks);
+    float diskMist = exp(-dy * 1.8) * (0.3 + 0.6 * nDisk);
 
     // Continuous bright horizontal equatorial bridge sweeping cleanly over the core
-    float bridge = exp(-abs(p.y + 0.04) * 20.0) * exp(-pow(p.x / 1.9, 2.0)) * 1.25;
-    float diskTotal = (diskCore * 1.15 + diskSheath * 0.82 + diskMist * 0.48) * horizSpread + bridge;
+    float bridge = exp(-abs(p.y + 0.04) * 20.0) * exp(-pow(p.x / 1.9, 2.0)) * (1.15 + 0.18 * nDisk);
+    float diskTotal = (diskCore * 1.15 + diskSheath * 0.85 + diskMist * 0.52) * horizSpread + bridge;
 
     // 3. Cool indigo-violet interior inside the event horizon
     float insideMask = smoothstep(1.0, 0.58, r);
