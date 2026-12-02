@@ -44,67 +44,68 @@ const FRAGMENT_SHADER = `
     vec2 cssRes = u_resolution / max(u_dpr, 1.0);
     vec2 frag = vec2(gl_FragCoord.x / max(u_dpr, 1.0), cssRes.y - (gl_FragCoord.y / max(u_dpr, 1.0)));
     float R = clamp(cssRes.x * 0.064, 62.0, 90.0);
-    vec2 center = vec2(cssRes.x * 0.5, 76.0);
+    vec2 center = vec2(cssRes.x * 0.5, 86.0);
     vec2 p = (frag - center) / R;
 
     float r = length(p);
     float angle = atan(p.y, p.x);
 
-    // 1. Multi-ring concentric gravitational lensing around the sphere
+    // 1. Multi-ring concentric gravitational lensing + smooth funnel shoulder blend
     float nRing = fbm(vec2(angle * 3.0 - u_time * 0.55, r * 5.0 - u_time * 0.25));
-    float ring1 = exp(-abs(r - (1.02 + (nRing - 0.5) * 0.03)) * 18.0);
-    float ring2 = exp(-abs(r - (1.22 + (nRing - 0.5) * 0.04)) * 11.0) * 0.65;
-    float ring3 = exp(-abs(r - 1.46) * 6.5) * 0.38;
-    float wideHalo = exp(-max(0.0, r - 0.98) * 1.95) * 0.52;
+    float ring1 = exp(-abs(r - (1.02 + (nRing - 0.5) * 0.025)) * 17.0);
+    float ring2 = exp(-abs(r - (1.20 + (nRing - 0.5) * 0.04)) * 9.5) * 0.72;
+    float ring3 = exp(-abs(r - 1.44) * 5.2) * 0.48;
+    float wideHalo = exp(-max(0.0, r - 0.95) * 1.65) * 0.62;
 
-    float bowlWeight = smoothstep(-0.35, 0.55, p.y) * 0.95 + 0.15;
-    float crownWeight = smoothstep(0.05, -0.95, p.y) * 0.72;
-    float ringTotal = (ring1 * 1.35 + ring2 + ring3 + wideHalo) * max(bowlWeight, crownWeight);
+    // Brighten upper crown behind the navbar and the lower circular cradle
+    float bowlWeight = smoothstep(-0.35, 0.5, p.y) * 0.95 + 0.18;
+    float crownWeight = smoothstep(0.15, -0.95, p.y) * 0.95;
+    float ringTotal = (ring1 * 1.4 + ring2 + ring3 + wideHalo) * max(bowlWeight, crownWeight);
 
-    // 2. Curved funneling horizontal accretion sheet (tapers smoothly before screen edges)
-    float funnelCurve = 0.28 * exp(-pow(abs(p.x) / 1.45, 2.0));
-    float sheetY = p.y + 0.04 - funnelCurve * 0.18;
+    // Extra soft vertical column glow rising through the navbar pill
+    float topCorona = exp(-pow(p.x / 0.95, 2.0)) * smoothstep(0.4, -1.35, p.y) * 0.85;
+
+    // 2. Smooth funneling horizontal accretion sheet (bell-shaped transition into the bowl)
+    float funnelDrop = 0.62 * exp(-pow(abs(p.x) / 1.55, 2.2));
+    float sheetY = p.y - funnelDrop * smoothstep(0.0, 1.0, abs(p.x) * 0.35);
     float dy = abs(sheetY);
 
-    float nDisk = fbm(vec2(p.x * 1.4 - u_time * 0.5, p.y * 10.0 + u_time * 0.18));
-    float nStreaks = fbm(vec2(p.x * 2.8 - u_time * 0.85, p.y * 18.0));
+    float nDisk = fbm(vec2(p.x * 1.35 - u_time * 0.52, p.y * 9.5 + u_time * 0.18));
+    float nStreaks = fbm(vec2(p.x * 2.6 - u_time * 0.85, p.y * 16.0));
 
-    // Graceful horizontal falloff so the wings feather into starfield
-    float horizSpread = exp(-pow(p.x / 3.6, 2.0));
-    float diskCore = exp(-dy * (22.0 - 9.0 * exp(-abs(p.x) * 0.55))) * (0.7 + 0.45 * nDisk);
-    float diskSheath = exp(-dy * 5.8) * (0.35 + 0.65 * nStreaks);
-    float diskMist = exp(-dy * 2.2) * (0.25 + 0.55 * nDisk);
+    float horizSpread = exp(-pow(p.x / 3.9, 2.0));
+    float diskCore = exp(-dy * (18.0 - 7.5 * exp(-abs(p.x) * 0.5))) * (0.72 + 0.45 * nDisk);
+    float diskSheath = exp(-dy * 4.5) * (0.42 + 0.68 * nStreaks);
+    float diskMist = exp(-dy * 1.85) * (0.28 + 0.55 * nDisk);
 
-    // Bright upper equatorial bridge across the top of the dark core
-    float bridge = exp(-abs(p.y + 0.08) * 24.0) * exp(-pow(p.x / 1.4, 2.0)) * 0.95;
-    float diskTotal = (diskCore * 1.1 + diskSheath * 0.72 + diskMist * 0.42) * horizSpread + bridge;
+    // Continuous bright horizontal equatorial bridge sweeping cleanly over the core
+    float bridge = exp(-abs(p.y + 0.04) * 20.0) * exp(-pow(p.x / 1.9, 2.0)) * 1.25;
+    float diskTotal = (diskCore * 1.15 + diskSheath * 0.82 + diskMist * 0.48) * horizSpread + bridge;
 
-    // 3. Cool indigo-violet interior inside the event horizon (never blown-out pink)
-    float insideMask = smoothstep(1.0, 0.62, r);
+    // 3. Cool indigo-violet interior inside the event horizon
+    float insideMask = smoothstep(1.0, 0.58, r);
     float interiorDepth = smoothstep(-0.45, 0.85, p.y);
-    float coreIndigo = insideMask * (0.14 + 0.34 * interiorDepth);
+    float coreIndigo = insideMask * (0.14 + 0.32 * interiorDepth);
 
-    // Combine energy with attenuated interior
-    float energy = ringTotal + diskTotal * (1.0 - insideMask * 0.72);
+    // Keep the horizontal bridge bright across the top of the core
+    float energy = ringTotal + topCorona + diskTotal * (1.0 - insideMask * 0.32);
 
-    // Bottom & side fade into #030014
+    // Bottom fade into #030014
     float bottomFade = smoothstep(cssRes.y, cssRes.y * 0.62, frag.y);
     energy *= bottomFade;
     coreIndigo *= bottomFade;
 
-    // Cool cosmic indigo -> electric violet -> crisp white-lavender (avoids magenta blowout)
     vec3 voidCol = vec3(0.0117, 0.0, 0.0784);
     vec3 coolIndigo = vec3(0.24, 0.11, 0.68);
-    vec3 electricViolet = vec3(0.55, 0.34, 0.96);
-    vec3 whiteLavender = vec3(0.95, 0.93, 1.0);
+    vec3 electricViolet = vec3(0.56, 0.34, 0.97);
+    vec3 whiteLavender = vec3(0.96, 0.93, 1.0);
 
     vec3 col = voidCol;
-    col += coolIndigo * (coreIndigo * 1.15 + smoothstep(0.02, 0.58, energy) * 0.92);
-    col += electricViolet * smoothstep(0.26, 1.15, energy) * 0.85;
-    col += whiteLavender * smoothstep(0.95, 2.05, energy) * 1.05;
+    col += coolIndigo * (coreIndigo * 1.15 + smoothstep(0.02, 0.56, energy) * 0.94);
+    col += electricViolet * smoothstep(0.24, 1.12, energy) * 0.88;
+    col += whiteLavender * smoothstep(0.92, 2.0, energy) * 1.1;
 
-    // Subtle cool cyan fringe on outer lensing arcs
-    col += vec3(0.18, 0.78, 0.96) * smoothstep(0.3, 0.95, ring2 + ring3) * 0.16 * bottomFade;
+    col += vec3(0.18, 0.78, 0.96) * smoothstep(0.3, 0.95, ring2 + ring3) * 0.14 * bottomFade;
 
     float alpha = clamp((energy * 1.08 + coreIndigo * 0.9) * bottomFade, 0.0, 1.0);
     gl_FragColor = vec4(col * alpha, alpha);

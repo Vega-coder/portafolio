@@ -70,7 +70,7 @@ const PortfolioLayout = () => {
       <StarfieldCanvas />
 
       {/* Fixed Cosmic Navbar (transparent over the glowing black hole) */}
-      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/20 backdrop-blur-[6px]">
+      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/10 backdrop-blur-[4px]">
         <button
           type="button"
           onClick={() => scrollToSection('home')}
@@ -82,7 +82,7 @@ const PortfolioLayout = () => {
         {/* Center floating glassmorphic pill (translucent so upper black hole glow shines through) */}
         <nav
           aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#7042f861] bg-[#030014]/25 backdrop-blur-sm shadow-[0_0_20px_rgba(112,66,248,0.14)]"
+          className="hidden md:flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#7042f861] bg-[#030014]/10 backdrop-blur-sm"
         >
           {SECTION_LINKS.map((item) => {
             const isActive = activeSection === item.id;
