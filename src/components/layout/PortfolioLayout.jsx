@@ -69,14 +69,8 @@ const PortfolioLayout = () => {
     <div className="min-h-screen flex flex-col bg-[#030014] text-slate-100 relative">
       <StarfieldCanvas />
 
-      {/* Top Cosmic Event-Horizon Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[280px] bg-gradient-to-b from-purple-600/25 via-indigo-700/10 to-transparent blur-3xl z-0"
-      />
-
-      {/* Fixed Cosmic Navbar */}
-      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/65 backdrop-blur-md border-b border-white/[0.04]">
+      {/* Fixed Cosmic Navbar (transparent over the glowing black hole) */}
+      <header className="fixed top-0 inset-x-0 z-40 h-16 px-4 sm:px-8 flex items-center justify-between bg-[#030014]/35 backdrop-blur-md">
         <button
           type="button"
           onClick={() => scrollToSection('home')}
@@ -171,7 +165,7 @@ const PortfolioLayout = () => {
         </div>
       )}
 
-      <main className="flex-1 relative z-10 pt-16">
+      <main className="flex-1 relative z-10">
         <Outlet context={{ onOpenProject: setDrawerProject, scrollToSection }} />
       </main>
 

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { PROFILE } from '../data/portfolioData';
+import BlackHoleHorizon from '../components/cosmic/BlackHoleHorizon';
 import HeroOrbitalRadar from '../components/cosmic/HeroOrbitalRadar';
 import AboutSection from '../components/cosmic/AboutSection';
 import ProjectsSection from '../components/cosmic/ProjectsSection';
@@ -21,12 +22,14 @@ const Home = ({ initialSection = null }) => {
 
   return (
     <div>
-      {/* Hero Section (#home) */}
+      {/* Hero Section (#home) with Animated Gargantua Black Hole at top */}
       <section
         id="home"
-        className="min-h-[calc(100vh-4rem)] max-w-6xl mx-auto px-4 sm:px-8 py-12 sm:py-16 flex items-center"
+        className="relative min-h-[100vh] pt-44 sm:pt-56 pb-16 flex items-center"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
+        <BlackHoleHorizon />
+
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
           <div className="lg:col-span-7 space-y-6 animate-reveal">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#7042f861] bg-[#0d0225]/80 text-xs font-medium text-purple-200 shadow-[0_0_20px_rgba(112,66,248,0.2)]">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
