@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Agujero negro animado estilo Gargantua (disco de acreción púrpura/blanco
- * y anillo de lente gravitacional) en Canvas 2D a 60fps.
+ * Agujero negro volumétrico animado en Canvas 2D con embudo luminoso púrpura/blanco
+ * y movimiento fluido de plasma sin bordes duros ni líneas vectoriales rígidas.
  */
 const BlackHoleHorizon = () => {
   const canvasRef = useRef(null);
@@ -18,24 +18,13 @@ const BlackHoleHorizon = () => {
     let width = 0;
     let height = 0;
 
-    // Orbiting plasma filaments in the horizontal accretion disk
-    const DISK_PARTICLES = 240;
-    const diskStreams = Array.from({ length: DISK_PARTICLES }, (_, i) => ({
-      angle: (i / DISK_PARTICLES) * Math.PI * 2 + Math.random() * 0.4,
-      radiusNorm: Math.random(), // 0 = inner photon ring, 1 = outer disk
-      speed: 0.008 + (1 - Math.random() * 0.7) * 0.018,
-      arcLen: 0.14 + Math.random() * 0.32,
-      thickness: 0.8 + Math.random() * 2.2,
-      bright: Math.random(),
-    }));
-
-    // Vertical gravitational-lensing swirling particles (upper & lower halo)
-    const HALO_PARTICLES = 90;
-    const haloStreams = Array.from({ length: HALO_PARTICLES }, (_, i) => ({
-      angle: (i / HALO_PARTICLES) * Math.PI * 2,
-      offset: Math.random(),
-      speed: 0.01 + Math.random() * 0.014,
-      arcLen: 0.18 + Math.random() * 0.25,
+    // Flowing luminous plasma wisps along the funnel & cradle
+    const wisps = Array.from({ length: 42 }, (_, i) => ({
+      phase: (i / 42) * Math.PI * 2,
+      speed: 0.008 + (i % 5) * 0.0025,
+      layer: i % 3, // 0: inner white-hot, 1: mid lavender, 2: outer violet
+      yOffset: ((i % 7) - 3) * 4.5,
+      span: 0.35 + (i % 4) * 0.14,
     }));
 
     const resize = () => {
@@ -53,160 +42,191 @@ const BlackHoleHorizon = () => {
 
     resize();
 
-    let time = 0;
+    let t = 0;
+
+    const drawVolumetricFunnel = (cx, cy, coreR, maxW, pulse) => {
+      // 1. Wide soft purple atmospheric nebula (no clipped oval edges)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = 'blur(26px)';
+
+      const wideGrad = ctx.createRadialGradient(cx, cy + 10, coreR * 0.4, cx, cy + 10, maxW * 0.55);
+      wideGrad.addColorStop(0, 'rgba(192, 132, 252, 0.65)');
+      wideGrad.addColorStop(0.28, 'rgba(147, 51, 234, 0.42)');
+      wideGrad.addColorStop(0.62, 'rgba(88, 28, 135, 0.16)');
+      wideGrad.addColorStop(1, 'rgba(3, 0, 20, 0)');
+
+      ctx.save();
+      ctx.translate(cx, cy + 10);
+      ctx.scale(1.9, 0.36);
+      ctx.beginPath();
+      ctx.arc(0, 0, maxW * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = wideGrad;
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+
+      // 2. Upper crown lensing arc (peeks gently behind the navbar pill)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = 'blur(8px)';
+      const crownGrad = ctx.createRadialGradient(cx, cy - 10, coreR * 0.8, cx, cy - 10, coreR * 2.1);
+      crownGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      crownGrad.addColorStop(0.35, 'rgba(192, 132, 252, 0.55)');
+      crownGrad.addColorStop(0.75, 'rgba(109, 40, 217, 0.18)');
+      crownGrad.addColorStop(1, 'rgba(3, 0, 20, 0)');
+
+      ctx.beginPath();
+      ctx.arc(cx, cy - 4, coreR * 1.95 * pulse, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.strokeStyle = crownGrad;
+      ctx.lineWidth = 22;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Lower U-shaped gravitational lensing cradle + horizontal funnel wings
+      const funnelRibbons = [
+        { spread: 0.95, drop: coreR * 1.65, width: 34, blur: 16, color: 'rgba(126, 34, 206, 0.55)' },
+        { spread: 0.82, drop: coreR * 1.42, width: 22, blur: 10, color: 'rgba(168, 85, 247, 0.72)' },
+        { spread: 0.68, drop: coreR * 1.24, width: 13, blur: 6, color: 'rgba(233, 213, 255, 0.85)' },
+        { spread: 0.56, drop: coreR * 1.13, width: 6, blur: 3, color: 'rgba(255, 255, 255, 0.95)' },
+      ];
+
+      for (let i = 0; i < funnelRibbons.length; i += 1) {
+        const rib = funnelRibbons[i];
+        const halfSpan = maxW * 0.5 * rib.spread;
+        const leftX = cx - halfSpan;
+        const rightX = cx + halfSpan;
+        const horizonY = cy - 4;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.filter = `blur(${rib.blur}px)`;
+
+        // Smooth funnel curve dipping into the U-shaped cradle around the bottom of the black core
+        ctx.beginPath();
+        ctx.moveTo(leftX, horizonY);
+        ctx.bezierCurveTo(
+          cx - coreR * 1.9,
+          horizonY + 2,
+          cx - coreR * 1.15,
+          cy + rib.drop * pulse,
+          cx,
+          cy + rib.drop * pulse
+        );
+        ctx.bezierCurveTo(
+          cx + coreR * 1.15,
+          cy + rib.drop * pulse,
+          cx + coreR * 1.9,
+          horizonY + 2,
+          rightX,
+          horizonY
+        );
+
+        const ribGrad = ctx.createLinearGradient(leftX, horizonY, rightX, horizonY);
+        ribGrad.addColorStop(0, 'rgba(3, 0, 20, 0)');
+        ribGrad.addColorStop(0.22, rib.color);
+        ribGrad.addColorStop(0.5, rib.color);
+        ribGrad.addColorStop(0.78, rib.color);
+        ribGrad.addColorStop(1, 'rgba(3, 0, 20, 0)');
+
+        ctx.strokeStyle = ribGrad;
+        ctx.lineWidth = rib.width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. Soft dark purple/void inner core shadow (sits gently inside the cradle)
+      ctx.save();
+      const coreShadow = ctx.createRadialGradient(cx, cy + 4, coreR * 0.35, cx, cy + 4, coreR * 1.05);
+      coreShadow.addColorStop(0, 'rgba(15, 5, 42, 0.96)');
+      coreShadow.addColorStop(0.65, 'rgba(46, 16, 101, 0.72)');
+      coreShadow.addColorStop(1, 'rgba(46, 16, 101, 0)');
+
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4, coreR * 1.05, 0, Math.PI * 2);
+      ctx.fillStyle = coreShadow;
+      ctx.fill();
+      ctx.restore();
+
+      // 5. Top bright horizontal photon bridge across the upper horizon
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = 'blur(4px)';
+      const bridgeW = maxW * 0.44;
+      const bridgeGrad = ctx.createLinearGradient(cx - bridgeW, cy - 8, cx + bridgeW, cy - 8);
+      bridgeGrad.addColorStop(0, 'rgba(147, 51, 234, 0)');
+      bridgeGrad.addColorStop(0.26, 'rgba(192, 132, 252, 0.65)');
+      bridgeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.96)');
+      bridgeGrad.addColorStop(0.74, 'rgba(192, 132, 252, 0.65)');
+      bridgeGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(cx - bridgeW, cy - 6);
+      ctx.quadraticCurveTo(cx, cy - 14, cx + bridgeW, cy - 6);
+      ctx.strokeStyle = bridgeGrad;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Animated swirling plasma wisps flowing along the funnel & cradle
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.filter = 'blur(3px)';
+
+      for (let i = 0; i < wisps.length; i += 1) {
+        const w = wisps[i];
+        if (!prefersReducedMotion) {
+          w.phase += w.speed;
+        }
+        // Normalized position along the curve [-1..1] wrapping seamlessly
+        const flow = ((w.phase % (Math.PI * 2)) / (Math.PI * 2)) * 2 - 1;
+        const px = cx + flow * (maxW * 0.42);
+        const distNorm = Math.abs(flow);
+        // Curve dips smoothly down when close to center (U-cradle)
+        const cradleDepth = Math.exp(-Math.pow(flow * 3.4, 2)) * (coreR * 1.18);
+        const py = cy - 6 + cradleDepth + w.yOffset * (0.4 + distNorm * 0.6);
+
+        const edgeFade = Math.max(0, 1 - Math.pow(distNorm, 1.8));
+        const alpha = edgeFade * (w.layer === 0 ? 0.72 : w.layer === 1 ? 0.5 : 0.35);
+
+        if (alpha > 0.02) {
+          ctx.beginPath();
+          ctx.ellipse(
+            px,
+            py,
+            18 + w.span * 24,
+            1.6 + w.layer * 0.8,
+            flow * 0.35 * Math.exp(-Math.pow(flow * 2.5, 2)),
+            0,
+            Math.PI * 2
+          );
+          ctx.fillStyle =
+            w.layer === 0
+              ? `rgba(255, 255, 255, ${alpha})`
+              : w.layer === 1
+                ? `rgba(216, 180, 254, ${alpha})`
+                : `rgba(147, 51, 234, ${alpha})`;
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    };
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
       const cx = width * 0.5;
-      const cy = Math.min(height * 0.36, 138);
-      const coreRadius = Math.max(46, Math.min(width * 0.065, 76));
-      const diskRxMax = Math.max(260, Math.min(width * 0.52, 680));
-      const diskRyMax = coreRadius * 0.42;
+      const cy = 78;
+      const coreR = Math.max(54, Math.min(width * 0.068, 84));
+      const maxW = Math.max(520, Math.min(width * 0.96, 1280));
+      const pulse = 1 + Math.sin(t * 1.6) * 0.025;
 
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-
-      // 1. Wide cosmic purple-violet nebula haze along the accretion plane
-      const planeGlow = ctx.createRadialGradient(cx, cy, coreRadius * 0.6, cx, cy, diskRxMax);
-      planeGlow.addColorStop(0, 'rgba(216, 180, 254, 0.42)');
-      planeGlow.addColorStop(0.25, 'rgba(168, 85, 247, 0.35)');
-      planeGlow.addColorStop(0.55, 'rgba(109, 40, 217, 0.16)');
-      planeGlow.addColorStop(1, 'rgba(3, 0, 20, 0)');
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1, 0.22);
-      ctx.beginPath();
-      ctx.arc(0, 0, diskRxMax, 0, Math.PI * 2);
-      ctx.fillStyle = planeGlow;
-      ctx.fill();
-      ctx.restore();
-
-      // 2. Gravitational lensing spherical glow (upper & lower halo)
-      const pulse = 1 + Math.sin(time * 1.4) * 0.025;
-      const haloGrad = ctx.createRadialGradient(
-        cx,
-        cy,
-        coreRadius * 0.85,
-        cx,
-        cy,
-        coreRadius * 2.15 * pulse
-      );
-      haloGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      haloGrad.addColorStop(0.22, 'rgba(216, 180, 254, 0.65)');
-      haloGrad.addColorStop(0.5, 'rgba(139, 92, 246, 0.28)');
-      haloGrad.addColorStop(0.8, 'rgba(34, 211, 238, 0.07)');
-      haloGrad.addColorStop(1, 'rgba(3, 0, 20, 0)');
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreRadius * 2.15 * pulse, 0, Math.PI * 2);
-      ctx.fillStyle = haloGrad;
-      ctx.fill();
-
-      // 3. Swirling gravitational lensing arcs around the core
-      for (let i = 0; i < haloStreams.length; i += 1) {
-        const h = haloStreams[i];
-        if (!prefersReducedMotion) {
-          h.angle += h.speed;
-        }
-        const r = coreRadius * (1.03 + h.offset * 0.48);
-        const alpha = (1 - h.offset) * 0.42;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, h.angle, h.angle + h.arcLen);
-        ctx.strokeStyle =
-          h.offset < 0.35
-            ? `rgba(250, 245, 255, ${alpha + 0.25})`
-            : `rgba(168, 85, 247, ${alpha})`;
-        ctx.lineWidth = 1.1 + (1 - h.offset) * 2.2;
-        ctx.stroke();
-      }
-
-      // 4. Back half of the horizontal accretion disk (behind event horizon)
-      for (let i = 0; i < diskStreams.length; i += 1) {
-        const d = diskStreams[i];
-        if (!prefersReducedMotion) {
-          d.angle += d.speed;
-        }
-        const rx = coreRadius * 1.18 + d.radiusNorm * (diskRxMax - coreRadius * 1.18);
-        const ry = coreRadius * 0.16 + d.radiusNorm * diskRyMax * 0.55;
-        const a1 = d.angle;
-        const a2 = d.angle + d.arcLen;
-
-        // Draw back-half segments (sin < 0)
-        if (Math.sin(a1) < 0.15) {
-          const alpha = (1 - d.radiusNorm * 0.72) * (0.28 + d.bright * 0.35);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy - 2, rx, ry, 0, a1, a2);
-          ctx.strokeStyle =
-            d.radiusNorm < 0.22
-              ? `rgba(255, 255, 255, ${alpha})`
-              : d.bright > 0.75
-                ? `rgba(192, 132, 252, ${alpha})`
-                : `rgba(139, 92, 246, ${alpha * 0.85})`;
-          ctx.lineWidth = d.thickness;
-          ctx.stroke();
-        }
-      }
-
-      ctx.restore();
-
-      // 5. Pure black gravitational Event Horizon core (occludes back disk)
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreRadius * 0.96, 0, Math.PI * 2);
-      ctx.fillStyle = '#030014';
-      ctx.fill();
-
-      // Crisp inner photon ring edge
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreRadius * 0.99, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(245, 243, 255, 0.85)';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // 6. Front half of the horizontal accretion disk (crosses IN FRONT of the black core!)
-      for (let i = 0; i < diskStreams.length; i += 1) {
-        const d = diskStreams[i];
-        const rx = coreRadius * 1.12 + d.radiusNorm * (diskRxMax - coreRadius * 1.12);
-        const ry = coreRadius * 0.14 + d.radiusNorm * diskRyMax * 0.45;
-        const a1 = d.angle;
-        const a2 = d.angle + d.arcLen;
-
-        if (Math.sin(a1) >= -0.15) {
-          const alpha = (1 - d.radiusNorm * 0.68) * (0.35 + d.bright * 0.45);
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, 0, a1, a2);
-          ctx.strokeStyle =
-            d.radiusNorm < 0.28
-              ? `rgba(255, 255, 255, ${alpha})`
-              : d.bright > 0.82
-                ? `rgba(165, 243, 252, ${alpha * 0.55})`
-                : `rgba(168, 85, 247, ${alpha})`;
-          ctx.lineWidth = d.thickness * 1.15;
-          ctx.stroke();
-        }
-      }
-
-      // Bright horizontal relativistic beam across the front equator
-      const beamGrad = ctx.createLinearGradient(cx - diskRxMax * 0.85, cy, cx + diskRxMax * 0.85, cy);
-      beamGrad.addColorStop(0, 'rgba(139, 92, 246, 0)');
-      beamGrad.addColorStop(0.25, 'rgba(168, 85, 247, 0.55)');
-      beamGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.92)');
-      beamGrad.addColorStop(0.75, 'rgba(168, 85, 247, 0.55)');
-      beamGrad.addColorStop(1, 'rgba(139, 92, 246, 0)');
-
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, diskRxMax * 0.85, 3.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = beamGrad;
-      ctx.fill();
-
-      ctx.restore();
+      drawVolumetricFunnel(cx, cy, coreR, maxW, pulse);
 
       if (!prefersReducedMotion) {
-        time += 0.016;
+        t += 0.016;
         rafId = window.requestAnimationFrame(draw);
       }
     };
@@ -223,11 +243,10 @@ const BlackHoleHorizon = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 inset-x-0 h-[340px] sm:h-[410px] overflow-hidden z-0"
+      className="pointer-events-none absolute top-0 inset-x-0 h-[320px] sm:h-[360px] overflow-hidden z-0"
     >
       <canvas ref={canvasRef} className="w-full h-full block" />
-      {/* Soft fade into #030014 at bottom edge */}
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#030014] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#030014] to-transparent" />
     </div>
   );
 };
