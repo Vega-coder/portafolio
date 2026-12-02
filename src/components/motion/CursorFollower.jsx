@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Anillo cursor sutil con inercia (lerp) para pantallas con puntero fino.
+ * Anillo cursor editorial con inercia suave en escritorio.
  */
 const CursorFollower = () => {
   const ringRef = useRef(null);
@@ -38,11 +38,11 @@ const CursorFollower = () => {
     const tick = () => {
       curX += (mouseX - curX) * 0.16;
       curY += (mouseY - curY) * 0.16;
-      const scale = isInteractive ? 1.55 : 1;
-      ring.style.transform = `translate3d(${curX - 14}px, ${curY - 14}px, 0) scale(${scale})`;
+      const scale = isInteractive ? 1.7 : 1;
+      ring.style.transform = `translate3d(${curX - 12}px, ${curY - 12}px, 0) scale(${scale})`;
       ring.style.borderColor = isInteractive
-        ? 'rgba(255, 107, 0, 0.85)'
-        : 'rgba(255, 255, 255, 0.25)';
+        ? '#ff4d00'
+        : 'rgba(18, 17, 16, 0.28)';
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -61,7 +61,7 @@ const CursorFollower = () => {
     <div
       ref={ringRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-50 w-7 h-7 rounded-full border opacity-0 transition-[opacity,border-color] duration-200 hidden md:block"
+      className="pointer-events-none fixed top-0 left-0 z-50 w-6 h-6 rounded-full border opacity-0 transition-[opacity,border-color] duration-200 hidden md:block"
     />
   );
 };

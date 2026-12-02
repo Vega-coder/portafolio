@@ -35,21 +35,20 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-ink/40 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-project-title"
     >
       <div
-        className="w-full max-w-xl h-full overflow-y-auto custom-scrollbar border-l border-white/10 bg-darker p-6 sm:p-8 flex flex-col justify-between gap-8 animate-reveal"
+        className="w-full max-w-xl h-full overflow-y-auto custom-scrollbar border-l border-ink/15 bg-paper text-ink p-6 sm:p-8 flex flex-col justify-between gap-8 animate-reveal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-6">
-          {/* Top bar */}
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
-            <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
-              <span className="text-brand">{project.code}</span>
+          <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
+            <div className="flex items-center gap-2 font-mono text-xs text-ink-muted">
+              <span className="text-brand font-semibold">{project.code}</span>
               <span>/</span>
               <span>{project.category}</span>
               <span>·</span>
@@ -63,19 +62,19 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
                     type="button"
                     disabled={!hasPrev}
                     onClick={() => hasPrev && onSelectProject(projects[currentIndex - 1])}
-                    className="p-1.5 rounded-lg border border-white/10 text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="p-2 rounded-full border border-ink/15 text-ink hover:border-ink disabled:opacity-30 disabled:pointer-events-none transition-colors"
                     aria-label="Proyecto anterior"
                   >
-                    <FiArrowLeft className="w-4 h-4" />
+                    <FiArrowLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     disabled={!hasNext}
                     onClick={() => hasNext && onSelectProject(projects[currentIndex + 1])}
-                    className="p-1.5 rounded-lg border border-white/10 text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="p-2 rounded-full border border-ink/15 text-ink hover:border-ink disabled:opacity-30 disabled:pointer-events-none transition-colors"
                     aria-label="Siguiente proyecto"
                   >
-                    <FiArrowRight className="w-4 h-4" />
+                    <FiArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </>
               )}
@@ -83,48 +82,45 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg border border-white/10 text-zinc-300 hover:text-white transition-colors"
+                className="p-2 rounded-full border border-ink/15 text-ink hover:bg-ink hover:text-paper transition-colors"
                 aria-label="Cerrar panel"
               >
-                <FiX className="w-4 h-4" />
+                <FiX className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Header */}
           <div>
-            <h2 id="drawer-project-title" className="text-2xl font-semibold tracking-tight text-white">
+            <h2 id="drawer-project-title" className="font-serif italic text-3xl sm:text-4xl text-ink leading-tight">
               {project.title}
             </h2>
-            <p className="text-sm text-zinc-400 mt-1">{project.subtitle}</p>
+            <p className="text-sm text-ink-muted mt-1">{project.subtitle}</p>
           </div>
 
-          {/* Interactive Playground */}
           <ProjectInteractivePreview project={project} />
 
-          {/* Case study details */}
           <div className="space-y-4 text-sm">
             <div className="space-y-1">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                Problema
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Contexto
               </h3>
-              <p className="text-zinc-300 leading-relaxed">{project.problem}</p>
+              <p className="text-ink leading-relaxed">{project.problem}</p>
             </div>
 
             <div className="space-y-1">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                Enfoque técnico
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Solución
               </h3>
-              <p className="text-zinc-300 leading-relaxed">{project.solution}</p>
+              <p className="text-ink leading-relaxed">{project.solution}</p>
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                 Implementación
               </h3>
               <ul className="space-y-1.5">
                 {project.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-zinc-300">
+                  <li key={item} className="flex items-start gap-2 text-ink">
                     <FiCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
@@ -133,14 +129,14 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
             </div>
 
             <div className="space-y-2 pt-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                Stack
+              <h3 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Tecnologías
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {project.tech.map((tech) => (
                   <span
                     key={tech}
-                    className="px-2.5 py-1 rounded-md border border-white/[0.08] bg-dark font-mono text-[11px] text-zinc-300"
+                    className="px-2.5 py-1 rounded-full border border-ink/15 bg-paper-alt font-mono text-[11px] text-ink"
                   >
                     {tech}
                   </span>
@@ -150,26 +146,25 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
           </div>
         </div>
 
-        {/* Footer actions */}
-        <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
+        <div className="pt-4 border-t border-ink/10 flex items-center justify-between gap-3">
           {isPublic ? (
             <a
               href={project.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink text-paper hover:bg-brand text-xs font-semibold transition-colors"
             >
               <span>Ver repositorio en GitHub</span>
               <FiArrowUpRight className="w-3.5 h-3.5" />
             </a>
           ) : (
-            <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
+            <span className="inline-flex items-center gap-2 text-xs text-ink-muted">
               <FiLock className="w-3.5 h-3.5 text-brand" />
-              <span>Repositorio privado de producción</span>
+              <span>Proyecto privado en producción</span>
             </span>
           )}
 
-          <span className="hidden sm:inline font-mono text-[11px] text-zinc-500">
+          <span className="hidden sm:inline font-mono text-[11px] text-ink-muted">
             ← → navegar · ESC cerrar
           </span>
         </div>

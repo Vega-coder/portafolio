@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { FiArrowUpRight, FiCommand, FiMenu, FiX } from 'react-icons/fi';
 import { PROFILE, PROJECTS } from '../../data/portfolioData';
-import InteractiveCanvas from '../motion/InteractiveCanvas';
 import CursorFollower from '../motion/CursorFollower';
+import ScrollProgressBar from '../motion/ScrollProgressBar';
 import CommandPalette from '../portfolio/CommandPalette';
 import ProjectDrawer from '../portfolio/ProjectDrawer';
 
@@ -50,33 +50,34 @@ const PortfolioLayout = () => {
   }, []);
 
   const navLinkClass = ({ isActive }) =>
-    `relative px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 ${
-      isActive
-        ? 'text-white bg-white/[0.1] shadow-inner'
-        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+    `editorial-link text-xs uppercase tracking-[0.12em] font-medium transition-colors ${
+      isActive ? 'text-brand' : 'text-ink-muted hover:text-ink'
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-darker text-slate-100 relative">
-      <InteractiveCanvas />
+    <div className="min-h-screen flex flex-col bg-paper text-ink relative">
+      <ScrollProgressBar />
       <CursorFollower />
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-darker/75 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-white group"
-          >
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-65" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand" />
-            </span>
-            <span className="group-hover:text-brand transition-colors">{PROFILE.shortName}</span>
-          </Link>
+      {/* Editorial Header */}
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-sm font-semibold tracking-tight text-ink hover:text-brand transition-colors"
+            >
+              {PROFILE.shortName}
+            </Link>
+            {localTime && (
+              <span className="hidden sm:inline-block font-mono text-[11px] text-ink-muted">
+                COL · {localTime}
+              </span>
+            )}
+          </div>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-white/[0.07] bg-dark/70 px-1.5 py-1" aria-label="Navegación principal">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Navegación principal">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
                 {item.label}
@@ -84,22 +85,22 @@ const PortfolioLayout = () => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-dark/80 hover:border-brand/50 text-xs text-slate-300 hover:text-white transition-all"
-              aria-label="Abrir paleta de comandos"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-ink/15 hover:border-ink text-[11px] font-mono text-ink-muted hover:text-ink transition-colors"
+              aria-label="Abrir índice rápido"
             >
-              <FiCommand className="w-3.5 h-3.5 text-brand" />
-              <span className="hidden sm:inline font-mono text-[11px]">Ctrl K</span>
+              <FiCommand className="w-3 h-3" />
+              <span className="hidden sm:inline">Ctrl K</span>
             </button>
 
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-white/10 hover:border-white/25 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-brand transition-colors"
             >
               <span>GitHub</span>
               <FiArrowUpRight className="w-3.5 h-3.5" />
@@ -108,7 +109,7 @@ const PortfolioLayout = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-full border border-white/10 text-slate-300 hover:text-white"
+              className="md:hidden p-1.5 rounded-full border border-ink/15 text-ink"
               aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             >
               {mobileMenuOpen ? <FiX className="w-4 h-4" /> : <FiMenu className="w-4 h-4" />}
@@ -117,7 +118,7 @@ const PortfolioLayout = () => {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/[0.08] bg-dark/95 backdrop-blur-xl px-5 py-3 space-y-1">
+          <div className="md:hidden border-t border-ink/10 bg-paper px-5 py-4 space-y-2">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -125,10 +126,8 @@ const PortfolioLayout = () => {
                 end={item.end}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-brand/15 text-white border border-brand/30'
-                      : 'text-slate-400 hover:text-white'
+                  `block py-2 text-sm font-medium transition-colors ${
+                    isActive ? 'text-brand' : 'text-ink-muted hover:text-ink'
                   }`
                 }
               >
@@ -139,39 +138,36 @@ const PortfolioLayout = () => {
         )}
       </header>
 
-      <main className="flex-1 relative z-10">
+      <main className="flex-1">
         <Outlet />
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.08] bg-dark/40 backdrop-blur-sm mt-20">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <footer className="border-t border-ink/10 mt-20">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-muted">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="text-slate-200 font-semibold">{PROFILE.name}</span>
-            {localTime && (
-              <span className="font-mono text-slate-500">
-                {PROFILE.location} · {localTime}
-              </span>
-            )}
+            <span className="font-semibold text-ink">{PROFILE.name}</span>
+            <span className="font-mono">@{PROFILE.handle}</span>
+            <span>{PROFILE.location}</span>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               className="font-mono hover:text-brand transition-colors"
             >
-              ⌘K Explorador
+              ⌘K Índice
             </button>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 hover:text-ink transition-colors"
             >
               <span>GitHub</span>
               <FiArrowUpRight className="w-3.5 h-3.5" />
             </a>
-            <Link to="/contacto" className="hover:text-white transition-colors">
+            <Link to="/contacto" className="hover:text-ink transition-colors">
               Contacto
             </Link>
           </div>

@@ -93,14 +93,14 @@ const Contact = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-6 py-12 sm:py-16 space-y-12">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
       <Reveal>
-        <div className="space-y-2 max-w-2xl">
+        <div className="space-y-3 max-w-2xl">
           <p className="font-mono text-xs text-brand">Contacto</p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-            Hablemos de tu proyecto
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink">
+            Hablemos de tu <span className="font-serif italic font-normal text-brand">proyecto</span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
             Cuéntame qué necesitas construir o mejorar. Respondo normalmente en menos de 24 horas.
           </p>
         </div>
@@ -108,10 +108,10 @@ const Contact = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <Reveal className="lg:col-span-4 space-y-4" delay={60}>
-          <div className="rounded-2xl border border-white/[0.09] bg-dark/70 backdrop-blur-sm p-6 space-y-5">
+          <div className="rounded-2xl border border-ink/15 bg-paper-alt/65 p-6 space-y-5">
             <div>
-              <p className="font-mono text-[11px] text-slate-400">Correo directo</p>
-              <p className="text-sm font-medium text-white mt-1 break-all">
+              <p className="font-mono text-[11px] text-ink-muted">Correo directo</p>
+              <p className="text-sm font-semibold text-ink mt-1 break-all">
                 {PROFILE.email}
               </p>
               <button
@@ -121,8 +121,8 @@ const Contact = () => {
               >
                 {copied ? (
                   <>
-                    <FiCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-300">Copiado</span>
+                    <FiCheck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span className="text-emerald-700">Copiado</span>
                   </>
                 ) : (
                   <>
@@ -133,25 +133,25 @@ const Contact = () => {
               </button>
             </div>
 
-            <div className="border-t border-white/[0.08] pt-4">
-              <p className="font-mono text-[11px] text-slate-400">GitHub</p>
+            <div className="border-t border-ink/10 pt-4">
+              <p className="font-mono text-[11px] text-ink-muted">GitHub</p>
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-slate-200 hover:text-brand transition-colors"
+                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-brand transition-colors"
               >
                 <span>github.com/{PROFILE.handle}</span>
                 <FiArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
 
-            <div className="border-t border-white/[0.08] pt-4">
-              <p className="font-mono text-[11px] text-slate-400">Modalidad</p>
-              <p className="text-xs text-slate-200 mt-1">
+            <div className="border-t border-ink/10 pt-4">
+              <p className="font-mono text-[11px] text-ink-muted">Modalidad</p>
+              <p className="text-xs text-ink mt-1">
                 {PROFILE.location} · Remoto
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">{PROFILE.availability}</p>
+              <p className="text-xs text-ink-muted mt-0.5">{PROFILE.availability}</p>
             </div>
           </div>
         </Reveal>
@@ -160,10 +160,10 @@ const Contact = () => {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="rounded-2xl border border-white/[0.09] bg-dark/70 backdrop-blur-sm p-6 sm:p-8 space-y-6 shadow-xl"
+            className="rounded-2xl border border-ink/15 bg-paper-alt/45 p-6 sm:p-8 space-y-6"
           >
             <div className="space-y-2">
-              <span className="block font-mono text-[11px] text-slate-400">
+              <span className="block font-mono text-[11px] text-ink-muted">
                 Tipo de proyecto
               </span>
               <div className="flex flex-wrap gap-2">
@@ -174,10 +174,10 @@ const Contact = () => {
                       key={type}
                       type="button"
                       onClick={() => handleSelectType(type)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
                         active
-                          ? 'border-brand bg-brand text-white font-semibold shadow-md shadow-brand/20'
-                          : 'border-white/10 bg-darker/80 text-slate-300 hover:text-white'
+                          ? 'border-ink bg-ink text-paper font-semibold'
+                          : 'border-ink/15 bg-paper text-ink-muted hover:text-ink'
                       }`}
                     >
                       {type}
@@ -189,7 +189,7 @@ const Contact = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label htmlFor="contact-name" className="block text-xs font-medium text-ink mb-1.5">
                   Nombre
                 </label>
                 <input
@@ -198,13 +198,13 @@ const Contact = () => {
                   value={form.name}
                   onChange={handleChange('name')}
                   placeholder="Tu nombre"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-darker/90 border border-white/10 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-brand transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-ink/15 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-brand transition-colors"
                 />
-                {errors.name && <p className="text-xs text-rose-400 mt-1">{errors.name}</p>}
+                {errors.name && <p className="text-xs text-red-600 mt-1">{errors.name}</p>}
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label htmlFor="contact-email" className="block text-xs font-medium text-ink mb-1.5">
                   Correo
                 </label>
                 <input
@@ -213,14 +213,14 @@ const Contact = () => {
                   value={form.email}
                   onChange={handleChange('email')}
                   placeholder="tu@correo.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-darker/90 border border-white/10 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-brand transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-ink/15 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-brand transition-colors"
                 />
-                {errors.email && <p className="text-xs text-rose-400 mt-1">{errors.email}</p>}
+                {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
               </div>
             </div>
 
             <div>
-              <label htmlFor="contact-subject" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="contact-subject" className="block text-xs font-medium text-ink mb-1.5">
                 Asunto
               </label>
               <input
@@ -229,13 +229,13 @@ const Contact = () => {
                 value={form.subject}
                 onChange={handleChange('subject')}
                 placeholder={selectedType}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-darker/90 border border-white/10 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-brand transition-colors"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-ink/15 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-brand transition-colors"
               />
-              {errors.subject && <p className="text-xs text-rose-400 mt-1">{errors.subject}</p>}
+              {errors.subject && <p className="text-xs text-red-600 mt-1">{errors.subject}</p>}
             </div>
 
             <div>
-              <label htmlFor="contact-message" className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label htmlFor="contact-message" className="block text-xs font-medium text-ink mb-1.5">
                 Detalles
               </label>
               <textarea
@@ -244,15 +244,15 @@ const Contact = () => {
                 value={form.message}
                 onChange={handleChange('message')}
                 placeholder="Qué problema quieres resolver, alcance aproximado o fechas..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-darker/90 border border-white/10 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-brand transition-colors resize-y"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-paper border border-ink/15 text-sm text-ink placeholder:text-ink-muted/60 focus:outline-none focus:border-brand transition-colors resize-y"
               />
-              {errors.message && <p className="text-xs text-rose-400 mt-1">{errors.message}</p>}
+              {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message}</p>}
             </div>
 
             <Magnetic>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold shadow-lg shadow-brand/25 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink text-paper hover:bg-brand text-xs font-semibold transition-colors"
               >
                 <FiSend className="w-3.5 h-3.5" />
                 <span>Preparar mensaje</span>

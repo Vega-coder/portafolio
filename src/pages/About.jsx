@@ -39,31 +39,31 @@ const About = () => {
   const [drawerProject, setDrawerProject] = useState(null);
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-6 py-12 sm:py-16 space-y-20">
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <Reveal className="lg:col-span-7 space-y-5">
-          <p className="font-mono text-xs text-brand">Sobre mí</p>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
-            Construyo interfaces y sistemas pensados para el día a día.
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-20">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <Reveal className="lg:col-span-7 space-y-6">
+          <p className="font-mono text-xs text-brand">Perfil</p>
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.08]">
+            Diseño y código pensados para <span className="font-serif italic font-normal text-brand">durar</span> en producción.
           </h1>
-          <div className="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+          <div className="space-y-4 text-sm sm:text-base text-ink-muted leading-relaxed max-w-2xl">
             <p>
-              Soy <span className="text-white font-semibold">{PROFILE.name}</span> (@{PROFILE.handle}).
+              Soy <span className="text-ink font-semibold">{PROFILE.name}</span> (@{PROFILE.handle}).
               Me especializo en aplicaciones web con React, Vite, Tailwind CSS y Supabase.
             </p>
             <p>
               He desarrollado desde sistemas administrativos y puntos de venta multi-sede como{' '}
-              <span className="text-white font-medium">OCAPLUS</span> hasta consolas
-              interactivas con IA (<span className="text-white font-medium">SENTINEL URBANO IA</span>),
+              <span className="text-ink font-medium">OCAPLUS</span> hasta consolas
+              interactivas con IA (<span className="text-ink font-medium">SENTINEL URBANO IA</span>),
               e-commerce bajo Clean Architecture y portales corporativos.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-4 pt-2">
             <Magnetic>
               <Link
                 to="/proyectos"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold shadow-lg shadow-brand/20 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-ink text-paper hover:bg-brand text-xs font-semibold transition-colors"
               >
                 <span>Ver proyectos</span>
                 <FiArrowRight className="w-3.5 h-3.5" />
@@ -73,19 +73,19 @@ const About = () => {
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/15 bg-dark/70 hover:border-brand/50 text-xs font-medium text-slate-200 transition-colors"
+              className="editorial-link text-xs font-medium text-ink hover:text-brand"
             >
               <span>GitHub</span>
-              <FiArrowUpRight className="w-3.5 h-3.5" />
+              <FiArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
             </a>
           </div>
         </Reveal>
 
         {/* Interactive Workflow Explorer */}
-        <Reveal className="lg:col-span-5" delay={120}>
-          <div className="rounded-2xl border border-white/10 bg-dark/75 backdrop-blur-md p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-              <span className="font-mono text-xs text-slate-300">Proceso de trabajo</span>
+        <Reveal className="lg:col-span-5" delay={100}>
+          <div className="rounded-2xl border border-ink/15 bg-paper-alt/65 p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+              <span className="font-mono text-xs text-ink-muted">Proceso de trabajo</span>
               <span className="font-mono text-[11px] text-brand font-semibold">
                 {WORKFLOW_STEPS[activeStep].step} / 0{WORKFLOW_STEPS.length}
               </span>
@@ -97,10 +97,10 @@ const About = () => {
                   key={item.step}
                   type="button"
                   onClick={() => setActiveStep(idx)}
-                  className={`flex-1 py-1.5 rounded-lg font-mono text-xs transition-all ${
+                  className={`flex-1 py-1.5 rounded-full font-mono text-xs transition-all ${
                     activeStep === idx
-                      ? 'bg-brand text-white font-semibold shadow-md shadow-brand/20'
-                      : 'bg-darker/80 text-slate-400 hover:text-white'
+                      ? 'bg-ink text-paper font-semibold'
+                      : 'border border-ink/15 text-ink-muted hover:text-ink'
                   }`}
                 >
                   {item.step}
@@ -109,10 +109,10 @@ const About = () => {
             </div>
 
             <div key={activeStep} className="space-y-2 pt-1 min-h-[108px] animate-reveal">
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="font-serif italic text-2xl text-ink">
                 {WORKFLOW_STEPS[activeStep].title}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                 {WORKFLOW_STEPS[activeStep].description}
               </p>
             </div>

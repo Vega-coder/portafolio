@@ -4,7 +4,7 @@ export const PROFILE = {
   handle: 'Vega-coder',
   role: 'Desarrollador Full Stack',
   headline: 'Diseño y construyo software web rápido, claro y hecho para usarse todos los días.',
-  bio: 'Trabajo principalmente con React, TypeScript, Tailwind CSS y Supabase. Me enfoco en sistemas administrativos complejos, flujos operativos sin fricción e interfaces minimalistas.',
+  bio: 'Trabajo con React, TypeScript, Tailwind CSS y Supabase. Convierto procesos complejos —puntos de venta, inventarios, plataformas con IA— en interfaces directas con criterio visual.',
   location: 'Colombia',
   timezone: 'America/Bogota',
   email: 'uwuzzzz07@gmail.com',
@@ -36,6 +36,13 @@ export const PROJECTS = [
     featured: true,
     year: '2026',
     demoType: 'pos',
+    theme: {
+      bg: '#1c1410',
+      ink: '#f7f1e8',
+      muted: '#b9aa9c',
+      accent: '#ff5c1a',
+      badge: 'POS · KDS · Inventario',
+    },
     summary:
       'Punto de venta, mapa de mesas, pantallas de cocina y bar (KDS), descuento de inventario por recetas y control de caja por turnos.',
     problem:
@@ -61,6 +68,13 @@ export const PROJECTS = [
     featured: true,
     year: '2026',
     demoType: 'sentinel',
+    theme: {
+      bg: '#0f1c2e',
+      ink: '#eef4fb',
+      muted: '#9bb0ca',
+      accent: '#5ea8ff',
+      badge: 'TypeScript · IA Urbana',
+    },
     summary:
       'Demo interactiva de monitoreo urbano asistido por IA para clasificar alertas, priorizar incidentes y visualizar zonas críticas.',
     problem:
@@ -85,6 +99,13 @@ export const PROJECTS = [
     featured: true,
     year: '2026',
     demoType: 'clean-arch',
+    theme: {
+      bg: '#241e18',
+      ink: '#f6efe4',
+      muted: '#bfb2a0',
+      accent: '#e09f5a',
+      badge: 'E-commerce · Clean Arch',
+    },
     summary:
       'Tienda en línea estructurada por capas (dominio, casos de uso, infraestructura y UI) con catálogo filtrable y respaldo en Supabase.',
     problem:
@@ -109,6 +130,13 @@ export const PROJECTS = [
     featured: true,
     year: '2026',
     demoType: 'catalog',
+    theme: {
+      bg: '#18241d',
+      ink: '#eff4ef',
+      muted: '#a3b8ab',
+      accent: '#d97736',
+      badge: 'Catálogo · Carpintería',
+    },
     summary:
       'Sitio corporativo y catálogo digital para exhibir proyectos de carpintería arquitectónica, acabados y contacto comercial.',
     problem:
@@ -133,6 +161,13 @@ export const PROJECTS = [
     featured: false,
     year: '2026',
     demoType: 'foundation',
+    theme: {
+      bg: '#26141a',
+      ink: '#f9eff2',
+      muted: '#c5a5b0',
+      accent: '#f472b6',
+      badge: 'Gestión Social · Supabase',
+    },
     summary:
       'Sistema administrativo para registro, consulta rápida y seguimiento de beneficiarios en una fundación.',
     problem:
@@ -157,6 +192,13 @@ export const PROJECTS = [
     featured: false,
     year: '2026',
     demoType: 'event',
+    theme: {
+      bg: '#281e1c',
+      ink: '#fbf3f1',
+      muted: '#ceb8b3',
+      accent: '#e8907e',
+      badge: 'Editorial · Evento',
+    },
     summary:
       'Invitación editorial web con itinerario, mapa, cuenta regresiva y confirmación de asistencia mobile-first.',
     problem:
@@ -181,6 +223,13 @@ export const PROJECTS = [
     featured: false,
     year: '2026',
     demoType: 'vehicle',
+    theme: {
+      bg: '#131d26',
+      ink: '#eef3f7',
+      muted: '#9db0c0',
+      accent: '#ff6b35',
+      badge: 'Web App · Utilidad',
+    },
     summary:
       'Aplicación web ligera para llevar el historial de mantenimientos, SOAT y técnico-mecánica al día.',
     problem:

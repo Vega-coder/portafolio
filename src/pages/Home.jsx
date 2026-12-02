@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FiArrowRight,
@@ -11,42 +11,43 @@ import { ENGINEERING_PILLARS, PROFILE, PROJECTS } from '../data/portfolioData';
 import { getFeaturedProjects } from '../utils/portfolioHelpers';
 import Magnetic from '../components/motion/Magnetic';
 import Reveal from '../components/motion/Reveal';
-import HeroInteractiveStage from '../components/portfolio/HeroInteractiveStage';
+import RotatingStamp from '../components/motion/RotatingStamp';
+import FloatingProjectPreview from '../components/portfolio/FloatingProjectPreview';
 import ProjectDrawer from '../components/portfolio/ProjectDrawer';
-import ProjectInteractivePreview from '../components/portfolio/ProjectInteractivePreview';
 import TechStackSection from '../components/portfolio/TechStackSection';
 
-const KINETIC_WORDS = [
-  'rápido y vivo.',
-  'con movimiento.',
-  'hecho con criterio.',
-  'para producción.',
-];
-
-const MARQUEE_ITEMS = [
-  'React 19',
-  'Vite 8',
-  'Tailwind CSS',
-  'TypeScript',
-  'Supabase',
-  'Vitest',
-  'Clean Architecture',
-  'UI Motion',
-  'Vercel',
+const MARQUEE_WORDS = [
+  { text: 'React 19', serif: false },
+  { text: 'Arquitectura', serif: true },
+  { text: 'TypeScript', serif: false },
+  { text: 'Producto', serif: true },
+  { text: 'Supabase', serif: false },
+  { text: 'Interacción', serif: true },
+  { text: 'Vitest', serif: false },
+  { text: 'Criterio Visual', serif: true },
 ];
 
 const Home = () => {
   const featuredProjects = getFeaturedProjects(PROJECTS);
-  const [activeProject, setActiveProject] = useState(featuredProjects[0] || PROJECTS[0]);
+  const [hoveredProject, setHoveredProject] = useState(null);
   const [drawerProject, setDrawerProject] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
+  const workSectionRef = useRef(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % KINETIC_WORDS.length);
-    }, 2800);
-    return () => clearInterval(timer);
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setScrollY(window.scrollY);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const handleCopyEmail = async () => {
@@ -59,240 +60,236 @@ const Home = () => {
     }
   };
 
-  const handleOpenProjectById = (id) => {
-    const found = PROJECTS.find((p) => p.id === id);
-    if (found) setDrawerProject(found);
+  const scrollToWork = () => {
+    workSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const drift = Math.min(scrollY * 0.08, 48);
+  const activeTheme = hoveredProject?.theme;
 
   return (
     <div className="space-y-24 pb-10">
-      {/* Kinetic Hero */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6 pt-12 sm:pt-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-7">
-            <div className="inline-flex items-center gap-2.5 text-xs font-mono text-slate-300 px-3 py-1.5 rounded-full border border-white/10 bg-dark/60 backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-              <span>{PROFILE.role}</span>
-              <span className="text-slate-600">·</span>
-              <span className="text-slate-400">{PROFILE.location}</span>
-            </div>
+      {/* Monumental Editorial Hero */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 space-y-12">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted border-b border-ink/10 pb-4">
+          <span>(00) {PROFILE.role} — {PROFILE.location}</span>
+          <span className="inline-flex items-center gap-2 text-ink">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand" />
+            {PROFILE.availability}
+          </span>
+        </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight text-white leading-[1.08]">
-              Software web{' '}
-              <span
-                key={KINETIC_WORDS[wordIndex]}
-                className="inline-block text-transparent bg-clip-text bg-gradient-to-r from-brand via-amber-400 to-orange-300 animate-reveal"
-              >
-                {KINETIC_WORDS[wordIndex]}
+        {/* Scroll-reactive giant typography */}
+        <div className="space-y-2 overflow-hidden py-2">
+          <h1 className="text-[11vw] sm:text-[7.2vw] lg:text-[5.5rem] font-semibold tracking-[-0.04em] leading-[0.95] text-ink">
+            <span
+              style={{ transform: `translate3d(-${drift}px, 0, 0)` }}
+              className="block transition-transform duration-75 ease-out"
+            >
+              Software web con{' '}
+              <span className="font-serif italic font-normal text-brand">
+                carácter
               </span>
-            </h1>
+            </span>
+            <span
+              style={{ transform: `translate3d(${drift}px, 0, 0)` }}
+              className="block transition-transform duration-75 ease-out"
+            >
+              y <span className="font-serif italic font-normal">precisión</span>{' '}
+              técnica.
+            </span>
+          </h1>
+        </div>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              Soy <span className="text-white font-semibold">{PROFILE.name}</span>.{' '}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-end border-t border-ink/10 pt-8">
+          <div className="md:col-span-7 space-y-5">
+            <p className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-2xl">
+              Soy <span className="text-ink font-semibold">{PROFILE.name}</span>.{' '}
               {PROFILE.bio}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
               <Magnetic>
                 <Link
                   to="/proyectos"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-lg shadow-brand/25 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-ink text-paper hover:bg-brand text-xs font-semibold tracking-wide transition-colors"
                 >
-                  <span>Explorar proyectos</span>
-                  <FiArrowRight className="w-4 h-4" />
+                  <span>Explorar archivo</span>
+                  <FiArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </Magnetic>
 
-              <Magnetic strength={0.2}>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-xl border border-white/15 bg-dark/80 hover:border-brand/50 text-xs font-mono text-slate-200 hover:text-white transition-all"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <FiCheck className="w-4 h-4 text-emerald-400" />
-                      <span className="text-emerald-300">Correo copiado</span>
-                    </>
-                  ) : (
-                    <>
-                      <FiCopy className="w-4 h-4 text-brand" />
-                      <span>{PROFILE.email}</span>
-                    </>
-                  )}
-                </button>
-              </Magnetic>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-full border border-ink/20 hover:border-ink text-xs font-mono text-ink transition-colors"
+              >
+                {copiedEmail ? (
+                  <>
+                    <FiCheck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>Correo copiado</span>
+                  </>
+                ) : (
+                  <>
+                    <FiCopy className="w-3.5 h-3.5 text-brand" />
+                    <span>{PROFILE.email}</span>
+                  </>
+                )}
+              </button>
 
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 px-3 py-3 text-xs font-medium text-slate-300 hover:text-brand transition-colors"
+                className="editorial-link ml-1 text-xs font-medium text-ink hover:text-brand"
               >
                 <span>GitHub</span>
-                <FiArrowUpRight className="w-4 h-4" />
+                <FiArrowUpRight className="w-3.5 h-3.5 ml-0.5" />
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <HeroInteractiveStage onOpenProjectById={handleOpenProjectById} />
+          <div className="md:col-span-5 flex md:justify-end">
+            <RotatingStamp onClick={scrollToWork} />
           </div>
         </div>
       </section>
 
-      {/* Continuous Kinetic Marquee */}
-      <div className="border-y border-white/[0.08] bg-dark/45 backdrop-blur-sm py-3.5 overflow-hidden">
+      {/* Editorial Typographic Marquee */}
+      <div className="border-y border-ink/10 bg-paper-alt/55 py-4 overflow-hidden">
         <div className="animate-marquee items-center">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
+          {[...MARQUEE_WORDS, ...MARQUEE_WORDS].map((item, index) => (
             <div
-              key={`${item}-${index}`}
-              className="inline-flex items-center gap-6 px-6 text-xs sm:text-sm font-mono text-slate-300 whitespace-nowrap"
+              key={`${item.text}-${index}`}
+              className="inline-flex items-center gap-8 px-6 whitespace-nowrap"
             >
-              <span>{item}</span>
-              <span className="w-1.5 h-1.5 rotate-45 bg-brand/80" />
+              <span
+                className={
+                  item.serif
+                    ? 'font-serif italic text-2xl sm:text-3xl text-brand'
+                    : 'text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-ink'
+                }
+              >
+                {item.text}
+              </span>
+              <span className="text-ink/25 font-mono text-xs">/</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Interactive Split Project Index + Live Preview */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6 space-y-8">
-        <Reveal>
-          <div className="flex items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
+      {/* Color-Morphing Selected Work Index */}
+      <section
+        ref={workSectionRef}
+        style={{
+          backgroundColor: activeTheme ? activeTheme.bg : 'transparent',
+          color: activeTheme ? activeTheme.ink : undefined,
+        }}
+        className="transition-colors duration-500 ease-out py-14 sm:py-20"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-current/15 pb-5">
             <div>
-              <p className="font-mono text-xs text-brand mb-1">Índice interactivo</p>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-                Trabajo seleccionado
+              <p
+                style={{ color: activeTheme ? activeTheme.accent : undefined }}
+                className="font-mono text-xs text-brand mb-1"
+              >
+                (01) Trabajo seleccionado
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">
+                Proyectos que <span className="font-serif italic font-normal">cobran vida</span> al pasar
               </h2>
             </div>
 
             <Link
               to="/proyectos"
-              className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-brand transition-colors"
+              className="editorial-link font-mono text-xs opacity-80 hover:opacity-100"
             >
-              <span>Todos ({PROJECTS.length})</span>
-              <FiArrowRight className="w-3.5 h-3.5" />
+              <span>Ver los {PROJECTS.length} proyectos</span>
+              <FiArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
-        </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* Interactive List */}
-          <Reveal className="lg:col-span-6" delay={60}>
-            <div className="divide-y divide-white/[0.07] border-y border-white/[0.08] rounded-2xl overflow-hidden bg-dark/40 backdrop-blur-sm">
-              {featuredProjects.map((project) => {
-                const isActive = activeProject?.id === project.id;
-                return (
-                  <div
-                    key={project.id}
-                    onMouseEnter={() => setActiveProject(project)}
-                    className={`group relative transition-all duration-300 ${
-                      isActive ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
-                    }`}
-                  >
+          <div
+            className="divide-y divide-current/15 border-b border-current/15"
+            onMouseLeave={() => setHoveredProject(null)}
+          >
+            {featuredProjects.map((project) => {
+              const isHovered = hoveredProject?.id === project.id;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onMouseEnter={() => setHoveredProject(project)}
+                  onFocus={() => setHoveredProject(project)}
+                  onClick={() => setDrawerProject(project)}
+                  className="group w-full text-left py-7 sm:py-9 px-2 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300"
+                >
+                  <div className="flex items-baseline gap-4 sm:gap-8">
                     <span
-                      aria-hidden="true"
-                      className={`absolute left-0 top-0 bottom-0 w-0.5 bg-brand transition-transform duration-300 origin-center ${
-                        isActive ? 'scale-y-100' : 'scale-y-0'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
-                      className="w-full text-left px-4 sm:px-5 py-4 flex items-start justify-between gap-4"
+                      style={{ color: isHovered && activeTheme ? activeTheme.accent : undefined }}
+                      className="font-mono text-xs opacity-60 group-hover:opacity-100 transition-opacity"
                     >
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <span
-                          className={`font-mono text-xs pt-0.5 transition-colors ${
-                            isActive ? 'text-brand font-semibold' : 'text-slate-600'
-                          }`}
-                        >
-                          {project.code}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <h3
-                              className={`text-sm sm:text-base font-semibold tracking-tight truncate transition-transform duration-300 ${
-                                isActive
-                                  ? 'text-white translate-x-1'
-                                  : 'text-slate-300 group-hover:text-white'
-                              }`}
-                            >
-                              {project.title}
-                            </h3>
-                            {project.visibility === 'Privado' && (
-                              <FiLock className="w-3 h-3 text-slate-500 shrink-0" />
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-400 mt-0.5 truncate">
-                            {project.subtitle}
-                          </p>
-                        </div>
+                      {project.code}
+                    </span>
+
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <h3 className="font-serif italic text-3xl sm:text-5xl tracking-tight transition-transform duration-300 group-hover:translate-x-3">
+                          {project.title}
+                        </h3>
+                        {project.visibility === 'Privado' && (
+                          <FiLock className="w-3.5 h-3.5 opacity-55 shrink-0" />
+                        )}
                       </div>
-
-                      <span className="font-mono text-[11px] text-slate-400 shrink-0 pt-0.5">
-                        {project.category}
-                      </span>
-                    </button>
+                      <p className="text-xs sm:text-sm opacity-70 mt-1 transition-transform duration-300 group-hover:translate-x-3">
+                        {project.subtitle}
+                      </p>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </Reveal>
 
-          {/* Live Interactive Inspector */}
-          <Reveal className="lg:col-span-6 space-y-4" delay={140}>
-            <div key={activeProject?.id} className="animate-reveal space-y-4">
-              <ProjectInteractivePreview project={activeProject} />
-
-              {activeProject && (
-                <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-                  <p className="text-xs text-slate-300 max-w-md leading-relaxed">
-                    {activeProject.summary}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerProject(activeProject)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-brand text-xs font-semibold text-white transition-colors shrink-0"
-                  >
-                    <span>Abrir caso completo</span>
-                    <FiArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-            </div>
-          </Reveal>
+                  <div className="flex items-center justify-between md:justify-end gap-6 pl-8 md:pl-0">
+                    <span className="font-mono text-xs opacity-70">
+                      {project.category} · {project.year}
+                    </span>
+                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-current/25 group-hover:scale-110 transition-transform">
+                      <FiArrowUpRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Interactive Tech Stack */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-6">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal>
           <TechStackSection onSelectProject={setDrawerProject} />
         </Reveal>
       </div>
 
-      {/* Engineering Principles */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6 space-y-6">
+      {/* Editorial Criteria */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
         <Reveal>
-          <div>
-            <p className="font-mono text-xs text-brand mb-1">Criterio</p>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-              Cómo abordo cada proyecto
+          <div className="border-b border-ink/10 pb-4">
+            <p className="font-mono text-xs text-brand mb-1">(02) Criterio</p>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+              Principios de <span className="font-serif italic font-normal">ingeniería</span>
             </h2>
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {ENGINEERING_PILLARS.map((pillar, idx) => (
             <Reveal key={pillar.title} delay={idx * 70}>
-              <div className="h-full rounded-2xl border border-white/[0.08] bg-dark/60 hover:border-brand/40 hover:-translate-y-1 p-5 space-y-2.5 transition-all duration-300">
+              <div className="space-y-2.5 border-t border-ink/15 pt-4">
                 <span className="font-mono text-xs text-brand font-semibold">
                   0{idx + 1}
                 </span>
-                <h3 className="text-sm font-semibold text-white">{pillar.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h3 className="text-base font-semibold text-ink">{pillar.title}</h3>
+                <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                   {pillar.description}
                 </p>
               </div>
@@ -301,31 +298,34 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Warm Closing CTA */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6">
+      {/* Editorial Closing Statement */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-dark/90 via-dark/80 to-brand/15 p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="space-y-1.5">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
-                ¿Construimos algo con alma y precisión?
+          <div className="rounded-3xl bg-ink text-paper p-8 sm:p-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div className="space-y-3 max-w-2xl">
+              <p className="font-mono text-xs text-brand">Contacto directo</p>
+              <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+                ¿Creamos algo que se sienta <span className="font-serif italic font-normal text-brand">único</span>?
               </h2>
-              <p className="text-sm text-slate-300">
-                Disponible para sistemas web a medida, productos digitales o consultoría frontend.
+              <p className="text-sm text-paper/75">
+                Disponible para desarrollo de software web, interfaces interactivas y sistemas a medida.
               </p>
             </div>
 
             <Magnetic>
               <Link
                 to="/contacto"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-lg shadow-brand/25 transition-colors shrink-0"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-semibold tracking-wide transition-colors shrink-0"
               >
-                <span>Iniciar conversación</span>
+                <span>Escribir ahora</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
             </Magnetic>
           </div>
         </Reveal>
       </section>
+
+      <FloatingProjectPreview project={hoveredProject} />
 
       <ProjectDrawer
         project={drawerProject}
