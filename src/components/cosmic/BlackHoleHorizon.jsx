@@ -43,69 +43,70 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 cssRes = u_resolution / max(u_dpr, 1.0);
     vec2 frag = vec2(gl_FragCoord.x / max(u_dpr, 1.0), cssRes.y - (gl_FragCoord.y / max(u_dpr, 1.0)));
-    float R = clamp(cssRes.x * 0.068, 68.0, 98.0);
-    vec2 center = vec2(cssRes.x * 0.5, 82.0);
+    float R = clamp(cssRes.x * 0.064, 62.0, 90.0);
+    vec2 center = vec2(cssRes.x * 0.5, 76.0);
     vec2 p = (frag - center) / R;
 
     float r = length(p);
     float angle = atan(p.y, p.x);
 
-    // 1. Gravitational lensing ring around the sphere
-    float nRing = fbm(vec2(angle * 2.5 - u_time * 0.55, r * 4.2 - u_time * 0.25));
-    float ringDist = abs(r - (1.02 + (nRing - 0.5) * 0.06));
-    float photonRing = exp(-ringDist * 11.5);
-    float outerRing = exp(-abs(r - 1.24) * 5.0) * (0.65 + 0.5 * nRing);
-    float wideHalo = exp(-max(0.0, r - 0.95) * 1.85) * 0.72;
+    // 1. Multi-ring concentric gravitational lensing around the sphere
+    float nRing = fbm(vec2(angle * 3.0 - u_time * 0.55, r * 5.0 - u_time * 0.25));
+    float ring1 = exp(-abs(r - (1.02 + (nRing - 0.5) * 0.03)) * 18.0);
+    float ring2 = exp(-abs(r - (1.22 + (nRing - 0.5) * 0.04)) * 11.0) * 0.65;
+    float ring3 = exp(-abs(r - 1.46) * 6.5) * 0.38;
+    float wideHalo = exp(-max(0.0, r - 0.98) * 1.95) * 0.52;
 
-    // Brightest on lower lensing bowl and peeking upper crown
-    float bowlWeight = smoothstep(-0.65, 0.45, p.y) * 0.75 + 0.45;
-    float crownWeight = smoothstep(0.1, -0.95, p.y) * 0.65;
-    float ringTotal = (photonRing * 1.45 + outerRing * 0.8 + wideHalo * 0.75) * max(bowlWeight, crownWeight);
+    float bowlWeight = smoothstep(-0.35, 0.55, p.y) * 0.95 + 0.15;
+    float crownWeight = smoothstep(0.05, -0.95, p.y) * 0.72;
+    float ringTotal = (ring1 * 1.35 + ring2 + ring3 + wideHalo) * max(bowlWeight, crownWeight);
 
-    // 2. Horizontal relativistic accretion sheet curving around the shoulders
-    float sheetY = p.y + 0.06;
-    float shoulderBend = 0.22 * exp(-pow(abs(p.x) - 1.15, 2.0) * 1.8);
-    float dy = abs(sheetY - shoulderBend * 0.35);
+    // 2. Curved funneling horizontal accretion sheet (tapers smoothly before screen edges)
+    float funnelCurve = 0.28 * exp(-pow(abs(p.x) / 1.45, 2.0));
+    float sheetY = p.y + 0.04 - funnelCurve * 0.18;
+    float dy = abs(sheetY);
 
-    float nDisk = fbm(vec2(p.x * 1.15 - u_time * 0.48, p.y * 8.5 + u_time * 0.15));
-    float nStreaks = fbm(vec2(p.x * 2.2 - u_time * 0.75, p.y * 14.0));
+    float nDisk = fbm(vec2(p.x * 1.4 - u_time * 0.5, p.y * 10.0 + u_time * 0.18));
+    float nStreaks = fbm(vec2(p.x * 2.8 - u_time * 0.85, p.y * 18.0));
 
-    float horizSpread = exp(-pow(p.x / 5.4, 2.0));
-    float diskCore = exp(-dy * (16.0 - 5.0 * exp(-abs(p.x) * 0.4)));
-    float diskSheath = exp(-dy * 4.2) * (0.55 + 0.65 * nDisk);
-    float diskMist = exp(-dy * 1.75) * (0.4 + 0.7 * nStreaks);
+    // Graceful horizontal falloff so the wings feather into starfield
+    float horizSpread = exp(-pow(p.x / 3.6, 2.0));
+    float diskCore = exp(-dy * (22.0 - 9.0 * exp(-abs(p.x) * 0.55))) * (0.7 + 0.45 * nDisk);
+    float diskSheath = exp(-dy * 5.8) * (0.35 + 0.65 * nStreaks);
+    float diskMist = exp(-dy * 2.2) * (0.25 + 0.55 * nDisk);
 
-    // Subtle dimming right inside the upper shadow center while keeping top bright bridge
-    float bridge = exp(-abs(p.y + 0.08) * 18.0) * exp(-pow(p.x / 1.55, 2.0)) * 1.15;
-    float diskTotal = (diskCore * 1.25 + diskSheath * 0.85 + diskMist * 0.5) * horizSpread + bridge;
+    // Bright upper equatorial bridge across the top of the dark core
+    float bridge = exp(-abs(p.y + 0.08) * 24.0) * exp(-pow(p.x / 1.4, 2.0)) * 0.95;
+    float diskTotal = (diskCore * 1.1 + diskSheath * 0.72 + diskMist * 0.42) * horizSpread + bridge;
 
-    // 3. Soft luminous violet interior inside the event horizon (like daksh.io)
-    float insideMask = smoothstep(1.02, 0.65, r);
-    float corePurple = insideMask * (0.22 + 0.45 * smoothstep(-0.6, 0.85, p.y));
+    // 3. Cool indigo-violet interior inside the event horizon (never blown-out pink)
+    float insideMask = smoothstep(1.0, 0.62, r);
+    float interiorDepth = smoothstep(-0.45, 0.85, p.y);
+    float coreIndigo = insideMask * (0.14 + 0.34 * interiorDepth);
 
-    // Combine total energy
-    float energy = ringTotal + diskTotal * (1.0 - insideMask * 0.55);
+    // Combine energy with attenuated interior
+    float energy = ringTotal + diskTotal * (1.0 - insideMask * 0.72);
 
-    // Bottom & side vignette so it fades cleanly into #030014
-    float bottomFade = smoothstep(cssRes.y, cssRes.y * 0.65, frag.y);
+    // Bottom & side fade into #030014
+    float bottomFade = smoothstep(cssRes.y, cssRes.y * 0.62, frag.y);
     energy *= bottomFade;
-    corePurple *= bottomFade;
+    coreIndigo *= bottomFade;
 
-    // Cosmic purple -> electric violet -> white-lavender color ramp
-    vec3 voidCol = vec3(0.0117, 0.0, 0.0784); // #030014
-    vec3 deepPurple = vec3(0.32, 0.09, 0.72);
-    vec3 neonViolet = vec3(0.68, 0.35, 0.98);
-    vec3 lavenderWhite = vec3(0.97, 0.91, 1.0);
+    // Cool cosmic indigo -> electric violet -> crisp white-lavender (avoids magenta blowout)
+    vec3 voidCol = vec3(0.0117, 0.0, 0.0784);
+    vec3 coolIndigo = vec3(0.24, 0.11, 0.68);
+    vec3 electricViolet = vec3(0.55, 0.34, 0.96);
+    vec3 whiteLavender = vec3(0.95, 0.93, 1.0);
 
     vec3 col = voidCol;
-    col += deepPurple * (corePurple * 1.3 + smoothstep(0.02, 0.55, energy) * 0.95);
-    col += neonViolet * smoothstep(0.2, 1.05, energy) * 0.95;
-    col += lavenderWhite * smoothstep(0.78, 1.95, energy) * 1.2;
+    col += coolIndigo * (coreIndigo * 1.15 + smoothstep(0.02, 0.58, energy) * 0.92);
+    col += electricViolet * smoothstep(0.26, 1.15, energy) * 0.85;
+    col += whiteLavender * smoothstep(0.95, 2.05, energy) * 1.05;
 
-    // Subtle cyan rim shimmer
-    col += vec3(0.13, 0.82, 0.93) * smoothstep(0.35, 1.0, outerRing) * 0.14 * bottomFade;
+    // Subtle cool cyan fringe on outer lensing arcs
+    col += vec3(0.18, 0.78, 0.96) * smoothstep(0.3, 0.95, ring2 + ring3) * 0.16 * bottomFade;
 
-    float alpha = clamp((energy * 1.15 + corePurple * 0.95) * bottomFade, 0.0, 1.0);
+    float alpha = clamp((energy * 1.08 + coreIndigo * 0.9) * bottomFade, 0.0, 1.0);
     gl_FragColor = vec4(col * alpha, alpha);
   }
 `;
