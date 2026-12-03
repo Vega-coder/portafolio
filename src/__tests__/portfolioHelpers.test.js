@@ -7,8 +7,10 @@ import {
 } from '../utils/portfolioHelpers';
 
 describe('filterProjects', () => {
-  it('returns all projects when category is Todos and query is empty', () => {
-    expect(filterProjects(PROJECTS, 'Todos', '')).toHaveLength(PROJECTS.length);
+  it('returns all projects including systime when category is Todos and query is empty', () => {
+    const all = filterProjects(PROJECTS, 'Todos', '');
+    expect(all).toHaveLength(PROJECTS.length);
+    expect(all.some((p) => p.id === 'systime')).toBe(true);
   });
 
   it('filters projects by category', () => {
@@ -20,11 +22,14 @@ describe('filterProjects', () => {
   it('filters projects by technology or keyword case-insensitively', () => {
     const result = filterProjects(PROJECTS, 'Todos', 'typescript');
     expect(result.some((p) => p.id === 'sentinel-urbano-ia')).toBe(true);
+    expect(result.some((p) => p.id === 'systime')).toBe(true);
   });
 
   it('combines category and search query filters', () => {
     const result = filterProjects(PROJECTS, 'Full Stack', 'vitest');
-    expect(result.map((p) => p.id)).toEqual(['ocaplus']);
+    expect(result.some((p) => p.id === 'ocaplus')).toBe(true);
+    expect(result.some((p) => p.id === 'canres-viandes')).toBe(true);
+    expect(result.every((p) => p.category === 'Full Stack')).toBe(true);
   });
 });
 

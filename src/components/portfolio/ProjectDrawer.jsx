@@ -149,23 +149,37 @@ const ProjectDrawer = ({ project, projects = [], onSelectProject, onClose }) => 
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#2A0E61] flex items-center justify-between gap-3">
-          {isPublic ? (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-semibold hover:opacity-90 transition-opacity"
-            >
-              <span>Ver repositorio en GitHub</span>
-              <FiArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          ) : (
-            <span className="inline-flex items-center gap-2 text-xs text-slate-400">
-              <FiLock className="w-3.5 h-3.5 text-purple-400" />
-              <span>Proyecto privado en producción</span>
-            </span>
-          )}
+        <div className="pt-4 border-t border-[#2A0E61] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+              >
+                <span>Visitar sitio en vivo</span>
+                <FiArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
+
+            {isPublic ? (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#2A0E61] bg-[#0d0225] hover:border-cyan-400 text-white text-xs font-semibold transition-colors"
+              >
+                <span>Ver repositorio en GitHub</span>
+                <FiArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-2 text-xs text-slate-400">
+                <FiLock className="w-3.5 h-3.5 text-purple-400" />
+                <span>Repositorio privado</span>
+              </span>
+            )}
+          </div>
 
           <span className="hidden sm:inline font-mono text-[11px] text-slate-500">
             ← → navegar · ESC cerrar

@@ -172,7 +172,7 @@ const SkillsSection = ({ onOpenProject }) => {
                 Actividad en GitHub · <span className="text-cyan-400">@{PROFILE.handle}</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                20+ repositorios activos entre sistemas POS, IA urbana, e-commerce y utilidades web.
+                25+ repositorios entre plataformas SaaS .NET, sistemas POS, IA urbana, e-commerce y apps móviles.
               </p>
             </div>
 

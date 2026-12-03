@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FiArrowUpRight, FiGithub, FiLock, FiPlay } from 'react-icons/fi';
+import { FiArrowUpRight, FiExternalLink, FiGithub, FiLock, FiPlay } from 'react-icons/fi';
 import { PROJECT_CATEGORIES, PROJECTS } from '../../data/portfolioData';
 import { filterProjects } from '../../utils/portfolioHelpers';
 import Reveal from '../motion/Reveal';
@@ -20,7 +20,7 @@ const ProjectsSection = ({ onOpenProject }) => {
       <Reveal>
         <div className="text-center space-y-5">
           <h2 className="text-3xl sm:text-[40px] font-bold uppercase tracking-wider bg-gradient-to-r from-purple-500 to-cyan-500 bg-clip-text text-transparent">
-            PROYECTOS
+            PROYECTOS ({PROJECTS.length})
           </h2>
 
           {/* Pill Category Filters */}
@@ -127,7 +127,7 @@ const ProjectsSection = ({ onOpenProject }) => {
                 </div>
 
                 {/* Card Actions */}
-                <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-2">
+                <div className="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onOpenProject(project)}
@@ -137,22 +137,36 @@ const ProjectsSection = ({ onOpenProject }) => {
                     <span>Probar Demo</span>
                   </button>
 
-                  {isPublic ? (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 hover:text-white transition-colors"
-                    >
-                      <FiGithub className="w-3.5 h-3.5" />
-                      <span>GitHub</span>
-                      <FiArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="font-mono text-[11px] text-slate-500">
-                      Caso privado
-                    </span>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 hover:text-white transition-colors"
+                      >
+                        <FiExternalLink className="w-3.5 h-3.5" />
+                        <span>Sitio</span>
+                      </a>
+                    )}
+
+                    {isPublic ? (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-purple-300 hover:text-white transition-colors"
+                      >
+                        <FiGithub className="w-3.5 h-3.5" />
+                        <span>GitHub</span>
+                        <FiArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    ) : !project.liveUrl ? (
+                      <span className="font-mono text-[11px] text-slate-500">
+                        Privado
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             </Reveal>
